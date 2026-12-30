@@ -1,0 +1,83 @@
+use crossterm::{
+    cursor::{Hide, MoveTo, Show},
+    event::{self, Event, KeyCode},
+    execute, queue,
+    style::Print,
+    terminal::{self, Clear, ClearType, EnterAlternateScreen, LeaveAlternateScreen},
+};
+use std::{
+    io::{self, Write},
+    thread,
+    time::{Duration, Instant},
+};
+
+const FPS: u64 = 10;
+const FRAME_DELAY: Duration = Duration::from_millis(100);
+const FRAME_SEPARATOR: &str = "\n---FRAME---\n";
+
+struct TerminalGuard;
+
+impl TerminalGuard {
+    fn enter() -> io::Result<Self> {
+        terminal::enable_raw_mode()?;
+        let mut out = io::stdout();
+        if let Err(error) = execute!(out, EnterAlternateScreen, Hide, Clear(ClearType::All)) {
+            let _ = terminal::disable_raw_mode();
+            return Err(error);
+        }
+        Ok(Self)
+    }
+}
+
+impl Drop for TerminalGuard {
+    fn drop(&mut self) {
+        let mut out = io::stdout();
+        let _ = execute!(out, Show, LeaveAlternateScreen, Clear(ClearType::All));
+        let _ = terminal::disable_raw_mode();
+    }
+}
+
+fn main() -> io::Result<()> {
+    let _guard = TerminalGuard::enter()?;
+    let frames: Vec<&str> = include_str!("3Dc.txt")
+        .trim_end()
+        .split(FRAME_SEPARATOR)
+        .collect();
+
+    if frames.is_empty() {
+        eprintln!("No animation frames found in 3Dc.txt");
+        return Ok(());
+    }
+
+    let mut stdout = io::stdout();
+    let mut frame_index = 0usize;
+
+    loop {
+        let frame_start = Instant::now();
+
+        if event::poll(Duration::from_millis(1))? {
+            if let Event::Key(key) = event::read()? {
+                if matches!(key.code, KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('Q')) {
+                    break;
+                }
+            }
+        }
+
+        queue!(stdout, MoveTo(0, 0), Clear(ClearType::All), Print(frames[frame_index]))?;
+        queue!(
+            stdout,
+            MoveTo(0, frames[frame_index].lines().count() as u16 + 1),
+            Print("Rotating ASCII cat  |  10 FPS  |  Q / Esc: quit")
+        )?;
+        stdout.flush()?;
+
+        frame_index = (frame_index + 1) % frames.len();
+
+        let elapsed = frame_start.elapsed();
+        if elapsed < FRAME_DELAY {
+            thread::sleep(FRAME_DELAY - elapsed);
+        }
+    }
+
+    Ok(())
+}
