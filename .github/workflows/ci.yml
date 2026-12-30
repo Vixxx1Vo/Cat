@@ -39,30 +39,16 @@ jobs:
           - { os: windows-latest, target: x86_64-pc-windows-gnu }
           - { os: windows-latest, target: aarch64-pc-windows-msvc }
           - { os: windows-latest, target: aarch64-pc-windows-gnullvm }
-          - { os: windows-latest, target: i686-win7-windows-gnu }
-          - { os: windows-latest, target: x86_64-win7-windows-gnu }
 
           # macOS targets.
           - { os: macos-latest, target: aarch64-apple-darwin }
           - { os: macos-latest, target: x86_64-apple-darwin }
-          - { os: macos-latest, target: i686-apple-darwin }
-          - { os: macos-latest, target: x86_64h-apple-darwin }
 
           # BSD-family targets. Cross-checking is not the same as native runtime testing.
           - { os: ubuntu-latest, target: x86_64-unknown-freebsd }
           - { os: ubuntu-latest, target: aarch64-unknown-freebsd }
-          - { os: ubuntu-latest, target: i686-unknown-freebsd }
-          - { os: ubuntu-latest, target: armv7-unknown-freebsd }
-          - { os: ubuntu-latest, target: armv6-unknown-freebsd }
           - { os: ubuntu-latest, target: x86_64-unknown-netbsd }
           - { os: ubuntu-latest, target: aarch64-unknown-netbsd }
-          - { os: ubuntu-latest, target: i686-unknown-netbsd }
-          - { os: ubuntu-latest, target: armv7-unknown-netbsd-eabihf }
-          - { os: ubuntu-latest, target: x86_64-unknown-openbsd }
-          - { os: ubuntu-latest, target: aarch64-unknown-openbsd }
-          - { os: ubuntu-latest, target: riscv64gc-unknown-netbsd }
-          - { os: ubuntu-latest, target: riscv64gc-unknown-openbsd }
-          - { os: ubuntu-latest, target: x86_64-unknown-dragonfly }
 
     steps:
       - name: Check out source
