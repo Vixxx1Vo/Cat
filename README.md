@@ -6,9 +6,33 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 
 - 72 pre-rendered ASCII frames for a seamless 360° rotation loop.
 - 10 frames per second.
-- Runs on Windows, macOS, Linux and BSD systems with a supported Rust toolchain.
+- Portable Rust implementation with no CPU-specific assembly.
+- Supported target families include x86, x86_64, ARM64/AArch64 and RISC-V 64-bit (subject to the operating system target and terminal availability).
+- Runs on Windows, macOS, Linux and supported BSD systems with a compatible Rust toolchain.
 - Press `Q` or `Esc` to quit.
 - No network access, telemetry, encryption or background services.
+
+## Architecture and target support
+
+Cat has no architecture-specific code. Rust's target triple selects the CPU architecture, operating system and ABI.
+
+| Platform / device | Rust target |
+|---|---|
+| 32-bit x86 Linux | `i686-unknown-linux-gnu` |
+| x86_64 Linux | `x86_64-unknown-linux-gnu` |
+| ARM64 Linux (including Linux devices using Snapdragon) | `aarch64-unknown-linux-gnu` |
+| ARM64 Android | `aarch64-linux-android` |
+| ARM64 Windows (including Snapdragon X PCs) | `aarch64-pc-windows-msvc` |
+| Apple Silicon Macs (M-series) | `aarch64-apple-darwin` |
+| Intel Macs | `x86_64-apple-darwin` |
+| RISC-V 64-bit Linux | `riscv64gc-unknown-linux-gnu` |
+| RISC-V 64-bit Linux, musl | `riscv64gc-unknown-linux-musl` |
+
+The RISC-V targets are real Rust targets. “RISC-A” is a joke name, not a recognized CPU architecture or Rust target.
+
+**Important:** CPU support is not the same as operating-system support. Snapdragon X Windows PCs use the Windows ARM64 target; Snapdragon-based Linux devices use the Linux ARM64 target; Android uses its Android target. Apple Silicon Macs are supported as macOS terminal systems. iPhone/iPad chips are also ARM64, but iOS/iPadOS do not provide the same general-purpose terminal environment as macOS, so this terminal app is not advertised as a native iOS app.
+
+Rust target support and tier status can change. See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
 
 ## Requirements
 
@@ -26,6 +50,17 @@ cargo run --release
 ```
 
 On Windows, you can also run `run.bat`. On Unix-like systems, run `sh run.sh`.
+
+## Cross-compiling
+
+Install the target standard library, then build:
+
+```sh
+rustup target add aarch64-unknown-linux-gnu
+cargo build --release --target aarch64-unknown-linux-gnu
+```
+
+Replace the target with the triple for your destination platform. Cross-compiling may also require a platform linker, SDK or C toolchain. A successful cross-build does not prove that the program has been run on the destination hardware.
 
 ## Project files
 
