@@ -77,6 +77,7 @@ fn main() -> io::Result<()> {
     let animation = match mode {
         CatMode::Main => include_str!("3Dc.txt"),
         CatMode::Mini => include_str!("3Dc2.txt"),
+        CatMode::Quit => unreachable!(),
     };
     let frames: Vec<&str> = animation.trim_end().split(FRAME_SEPARATOR).collect();
 
@@ -108,6 +109,7 @@ fn main() -> io::Result<()> {
             Print(match mode {
                 CatMode::Main => "Main cat  |  10 FPS  |  Q / Esc: quit",
                 CatMode::Mini => "Mini cat  |  10 FPS  |  Q / Esc: quit",
+                CatMode::Quit => unreachable!(),
             })
         )?;
         stdout.flush()?;
