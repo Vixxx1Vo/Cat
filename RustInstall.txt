@@ -1,0 +1,35 @@
+Rust installation notes
+=======================
+
+Official installer: https://rustup.rs/
+
+Windows
+-------
+1. Open https://rustup.rs/ and download rustup-init.exe.
+2. Run the installer and follow its prompts.
+3. Open a new PowerShell or Command Prompt.
+4. Check: rustc --version
+5. Run this project with: cargo run --release
+
+macOS
+-----
+Install the command-line tools if prompted, then run:
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+Open a new terminal and check: rustc --version
+
+Linux
+-----
+Run:
+  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+Follow the prompts. Some distributions may also require a C compiler and linker
+(e.g. build-essential on Debian/Ubuntu or base-devel on Arch Linux).
+
+FreeBSD / OpenBSD / NetBSD
+--------------------------
+Install Rust and Cargo using the operating system package manager, or use the
+official rustup instructions where supported. See https://rust-lang.org/tools/install/
+
+After installation
+------------------
+From the Cat repository directory:
+  cargo run --release
