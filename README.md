@@ -62,7 +62,6 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | `x86_64-unknown-freebsd` | FreeBSD amd64 |
 | `aarch64-unknown-freebsd` | FreeBSD ARM64 |
 | `x86_64-unknown-netbsd` | NetBSD amd64 |
-| `aarch64-unknown-netbsd` | NetBSD ARM64 |
 
 **Support levels:** CI compilation means the source and dependencies type-check for that target. It does not prove a linked executable runs on physical hardware. Some targets are Tier 3 or need a target-specific linker/sysroot; those may require community testing. Rust's target tiers and availability can change.
 
