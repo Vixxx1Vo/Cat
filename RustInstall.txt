@@ -1,35 +1,77 @@
-Rust installation notes
-=======================
+Rust installation and cross-compilation notes
+================================================
 
 Official installer: https://rustup.rs/
 
-Windows
--------
-1. Open https://rustup.rs/ and download rustup-init.exe.
+Native installation
+-------------------
+
+Windows x86 / x86_64 / ARM64
+----------------------------
+1. Open https://rustup.rs/ and download the installer for your Windows host.
 2. Run the installer and follow its prompts.
 3. Open a new PowerShell or Command Prompt.
 4. Check: rustc --version
 5. Run this project with: cargo run --release
 
-macOS
------
-Install the command-line tools if prompted, then run:
-  curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-Open a new terminal and check: rustc --version
+For Snapdragon X Windows PCs, use the native ARM64 Rust toolchain where available.
+The target triple for ARM64 Windows is aarch64-pc-windows-msvc.
 
-Linux
------
-Run:
+macOS (Apple Silicon and Intel)
+-------------------------------
+Install the Xcode Command Line Tools if prompted:
+  xcode-select --install
+
+Install Rust from https://rustup.rs/ and check:
+  rustc --version
+
+Apple Silicon Macs use aarch64-apple-darwin.
+Intel Macs use x86_64-apple-darwin.
+
+Linux (x86_64, ARM64 and RISC-V)
+--------------------------------
+Install Rust from https://rustup.rs/:
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+
 Follow the prompts. Some distributions may also require a C compiler and linker
 (e.g. build-essential on Debian/Ubuntu or base-devel on Arch Linux).
+
+Common targets:
+  x86_64-unknown-linux-gnu
+  aarch64-unknown-linux-gnu
+  riscv64gc-unknown-linux-gnu
+
+Android (ARM64)
+---------------
+Install Rust on a supported development host, then add:
+  rustup target add aarch64-linux-android
+
+Building Android binaries generally requires the Android NDK and an appropriate
+linker configuration. This project is a terminal application; Android terminal
+apps/emulators may provide a suitable environment, but hardware support alone
+does not guarantee that a terminal is available.
+
+Cross-compilation
+-----------------
+Add the destination standard library, for example:
+  rustup target add aarch64-unknown-linux-gnu
+
+Then build:
+  cargo build --release --target aarch64-unknown-linux-gnu
+
+For other architectures, replace the target triple. Cross-compilation may need
+a matching linker, SDK or C toolchain. A cross-build is not a runtime test.
 
 FreeBSD / OpenBSD / NetBSD
 --------------------------
 Install Rust and Cargo using the operating system package manager, or use the
-official rustup instructions where supported. See https://rust-lang.org/tools/install/
+official rustup instructions where supported. See:
+  https://rust-lang.org/tools/install/
 
 After installation
 ------------------
 From the Cat repository directory:
   cargo run --release
+
+“RISC-A” is not a real CPU architecture or Rust target; RISC-V is the supported
+open RISC architecture family.
