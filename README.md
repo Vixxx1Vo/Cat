@@ -14,7 +14,7 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 
 ## Platform and architecture coverage
 
-Cat contains no architecture-specific code. Rust's target triple selects the CPU architecture, operating system and ABI. The CI workflow runs `cargo check --release` for the target list below.
+Cat contains no architecture-specific code. Rust's target triple selects the CPU architecture, operating system and ABI. CI checks the stable Tier 1/Tier 2 targets listed below. Additional Tier 3 targets are documented separately as experimental.
 
 ### Windows
 
@@ -26,8 +26,6 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | `x86_64-pc-windows-gnu` | 64-bit Windows (GNU) |
 | `aarch64-pc-windows-msvc` | ARM64 Windows, including Snapdragon X PCs |
 | `aarch64-pc-windows-gnullvm` | ARM64 Windows, LLVM ABI |
-| `i686-win7-windows-gnu` | Legacy 32-bit Windows 7 target |
-| `x86_64-win7-windows-gnu` | Legacy 64-bit Windows 7 target |
 
 ### macOS
 
@@ -35,8 +33,6 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 |---|---|
 | `aarch64-apple-darwin` | Apple Silicon Macs |
 | `x86_64-apple-darwin` | Intel Macs |
-| `i686-apple-darwin` | Legacy 32-bit Intel macOS |
-| `x86_64h-apple-darwin` | Intel Macs with Haswell-or-newer CPUs |
 
 ### Linux
 
@@ -65,18 +61,8 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 |---|---|
 | `x86_64-unknown-freebsd` | FreeBSD amd64 |
 | `aarch64-unknown-freebsd` | FreeBSD ARM64 |
-| `i686-unknown-freebsd` | FreeBSD 32-bit x86 |
-| `armv7-unknown-freebsd` | FreeBSD ARMv7 |
-| `armv6-unknown-freebsd` | FreeBSD ARMv6 |
 | `x86_64-unknown-netbsd` | NetBSD amd64 |
 | `aarch64-unknown-netbsd` | NetBSD ARM64 |
-| `i686-unknown-netbsd` | NetBSD 32-bit x86 |
-| `armv7-unknown-netbsd-eabihf` | NetBSD ARMv7 hard-float |
-| `x86_64-unknown-openbsd` | OpenBSD amd64 |
-| `aarch64-unknown-openbsd` | OpenBSD ARM64 |
-| `riscv64gc-unknown-netbsd` | NetBSD RISC-V 64 |
-| `riscv64gc-unknown-openbsd` | OpenBSD RISC-V 64 |
-| `x86_64-unknown-dragonfly` | DragonFly BSD |
 
 **Support levels:** CI compilation means the source and dependencies type-check for that target. It does not prove a linked executable runs on physical hardware. Some targets are Tier 3 or need a target-specific linker/sysroot; those may require community testing. Rust's target tiers and availability can change.
 
