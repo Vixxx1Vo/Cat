@@ -12,7 +12,6 @@ use std::{
     time::{Duration, Instant},
 };
 
-const FPS: u64 = 10;
 const FRAME_DELAY: Duration = Duration::from_millis(100);
 const FRAME_SEPARATOR: &str = "\n---FRAME---\n";
 
@@ -42,6 +41,7 @@ impl Drop for TerminalGuard {
 enum CatMode {
     Main,
     Mini,
+    Quit,
 }
 
 fn choose_mode() -> io::Result<CatMode> {
@@ -64,12 +64,16 @@ fn choose_mode() -> io::Result<CatMode> {
     match choice.trim().to_ascii_lowercase().as_str() {
         "1" | "main" => Ok(CatMode::Main),
         "2" | "mini" => Ok(CatMode::Mini),
+        "q" | "quit" => Ok(CatMode::Quit),
         _ => Ok(CatMode::Main),
     }
 }
 
 fn main() -> io::Result<()> {
     let mode = choose_mode()?;
+    if matches!(mode, CatMode::Quit) {
+        return Ok(());
+    }
     let animation = match mode {
         CatMode::Main => include_str!("3Dc.txt"),
         CatMode::Mini => include_str!("3Dc2.txt"),
