@@ -79,7 +79,7 @@ fn main() -> io::Result<()> {
         CatMode::Mini => include_str!("3Dc2.txt"),
         CatMode::Quit => unreachable!(),
     };
-    let frames: Vec<&str> = animation.trim_end().split(FRAME_SEPARATOR).collect();
+    let frames: Vec<&str> = animation.trim_end_matches('\n').split(FRAME_SEPARATOR).collect();
 
     if frames.len() != 72 {
         eprintln!("Expected 72 frames, found {}.", frames.len());
