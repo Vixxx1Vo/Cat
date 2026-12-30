@@ -10,7 +10,7 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 - Portable Rust implementation with no CPU-specific assembly.
 - Broad target coverage across Windows, macOS, Linux and BSD-family operating systems.
 - Supports multiple CPU families where Rust provides a usable `std` target, including x86, x86_64, ARM/ARM64, RISC-V, PowerPC, LoongArch, s390x and SPARC.
-- Choose the main or mini animation before the cat appears; `--main` and `--mini` can select a mode directly.
+- Choose the main cat with `1` or the mini/widget mode with `0` before the animation appears; `Q` quits. The `--main` and `--mini` arguments can select a mode directly.
 - Press `Q` or `Esc` to quit.
 - No network access, telemetry, encryption or background services.
 
