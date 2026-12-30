@@ -4,11 +4,13 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 
 ## Features
 
-- 72 pre-rendered ASCII frames for a seamless 360° rotation loop.
+- Two animation sizes: main cat and compact 10×20 mini cat.
+- 72 pre-rendered ASCII frames per mode for a seamless 360° rotation loop.
 - 10 frames per second.
 - Portable Rust implementation with no CPU-specific assembly.
 - Broad target coverage across Windows, macOS, Linux and BSD-family operating systems.
 - Supports multiple CPU families where Rust provides a usable `std` target, including x86, x86_64, ARM/ARM64, RISC-V, PowerPC, LoongArch, s390x and SPARC.
+- Choose the main or mini animation before the cat appears; `--main` and `--mini` can select a mode directly.
 - Press `Q` or `Esc` to quit.
 - No network access, telemetry, encryption or background services.
 
@@ -100,7 +102,8 @@ Cross-compiling may also require a platform linker, SDK or C toolchain. A succes
 ## Project files
 
 - `Script.rs` — application source.
-- `3Dc.txt` — 72 animation frames.
+- `3Dc.txt` — 72 main animation frames.
+- `3Dc2.txt` — 72 compact 10×20 mini animation frames.
 - `Cargo.toml` — package metadata and dependency.
 - `RustInstall.txt` — Rust installation notes.
 - `run.sh`, `run.bat`, `run.ps1` — convenience launchers.
