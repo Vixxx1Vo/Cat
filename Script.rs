@@ -53,8 +53,8 @@ fn choose_mode() -> io::Result<CatMode> {
     }
 
     println!("🐈 CAT — choose animation mode");
-    println!("1) Main cat");
-    println!("0) Mini cat / widgets (10x20)");
+    println!("0) Main cat");
+    println!("1) Mini cat / widgets (10x20)");
     println!("Q) Quit");
     println!();
     println!("+-------------+");
@@ -68,8 +68,8 @@ fn choose_mode() -> io::Result<CatMode> {
     let mut choice = String::new();
     io::stdin().read_line(&mut choice)?;
     match choice.trim().to_ascii_lowercase().as_str() {
-        "1" | "main" => Ok(CatMode::Main),
-        "0" | "mini" => Ok(CatMode::Mini),
+        "0" | "main" => Ok(CatMode::Main),
+        "1" | "mini" => Ok(CatMode::Mini),
         "q" | "quit" => Ok(CatMode::Quit),
         _ => Ok(CatMode::Main),
     }
