@@ -2,6 +2,23 @@
 
 A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in Rust.
 
+## Repository layout
+
+```text
+Cat/
+├── .github/              # GitHub Actions
+├── RES/
+│   ├── WORK/              # Rust source, Cargo manifest and animation frames
+│   └── TEXT/              # Installation notes and text documentation
+├── RUN/
+│   ├── Windows/           # Windows launchers
+│   ├── macOS/              # macOS launcher
+│   ├── Linux/              # Linux launcher
+│   └── BSD/                # BSD launcher
+├── LICENSE
+└── README.md
+```
+
 ## Features
 
 - Two animation sizes: main cat and compact 10×20 mini cat.
@@ -10,7 +27,7 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 - Portable Rust implementation with no CPU-specific assembly.
 - Broad target coverage across Windows, macOS, Linux and BSD-family operating systems.
 - Supports multiple CPU families where Rust provides a usable `std` target, including x86, x86_64, ARM/ARM64, RISC-V, PowerPC, LoongArch, s390x and SPARC.
-- Choose the main cat with `1` or the mini/widget mode with `0` before the animation appears; `Q` quits. The `--main` and `--mini` arguments can select a mode directly.
+- Choose the main cat with `0` or the mini/widget mode with `1` before the animation appears; `Q` quits. The `--main` and `--mini` arguments can select a mode directly.
 - Press `Q` or `Esc` to quit.
 - No network access, telemetry, encryption or background services.
 
@@ -76,21 +93,27 @@ See the [official Rust platform support list](https://doc.rust-lang.org/rustc/pl
 - Rust stable and Cargo.
 - A terminal that supports cursor control.
 
-Install Rust from [rustup.rs](https://rustup.rs/). See [RustInstall.txt](RustInstall.txt) for platform notes.
+Install Rust from [rustup.rs](https://rustup.rs/). See [RustInstall.txt](RES/TEXT/RustInstall.txt) for platform notes.
 
 ## Run
 
-From the repository directory:
+Use the launcher for your operating system:
+
+- Windows: `RUN/Windows/run.bat` or `RUN/Windows/run.ps1`
+- macOS: `sh RUN/macOS/run.sh`
+- Linux: `sh RUN/Linux/run.sh`
+- BSD: `sh RUN/BSD/run.sh`
+
+Or build directly from the project directory:
 
 ```sh
+cd RES/WORK
 cargo run --release
 ```
 
-On Windows, you can also run `run.bat`. On Unix-like systems, run `sh run.sh`.
-
 ## Cross-compiling
 
-Install the target standard library, then build:
+Run these commands from `RES/WORK`. Install the target standard library, then build:
 
 ```sh
 rustup target add aarch64-unknown-linux-gnu
@@ -101,12 +124,10 @@ Cross-compiling may also require a platform linker, SDK or C toolchain. A succes
 
 ## Project files
 
-- `Script.rs` — application source.
-- `3Dc.txt` — 72 main animation frames.
-- `3Dc2.txt` — 72 compact 10×20 mini animation frames.
-- `Cargo.toml` — package metadata and dependency.
-- `RustInstall.txt` — Rust installation notes.
-- `run.sh`, `run.bat`, `run.ps1` — convenience launchers.
+- `RES/WORK/` — Rust application, Cargo manifest and animation frames.
+- `RES/TEXT/` — Rust installation notes and text documentation.
+- `RUN/Windows/`, `RUN/macOS/`, `RUN/Linux/`, `RUN/BSD/` — OS-specific launchers.
+- `.github/` — GitHub Actions workflows.
 - `LICENSE` — Apache License 2.0.
 
 ## Optional SHA-256 verification
