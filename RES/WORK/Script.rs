@@ -57,11 +57,7 @@ fn choose_mode() -> io::Result<CatMode> {
     println!("1) Mini cat / widgets (10x20)");
     println!("Q) Quit");
     println!();
-    println!("+-------------+");
-    println!("|             |");
-    println!("|   Cat 3D    |");
-    println!("|             |");
-    println!("+-------------+");
+    println!("Cat 3D");
     print!("Your choice: ");
     io::stdout().flush()?;
 
