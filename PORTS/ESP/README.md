@@ -1,0 +1,55 @@
+# Espressif ESP-family targets
+
+This document is the hardware/architecture inventory for a future embedded Cat port. It is a roadmap, not a claim that the current Rust terminal application already builds or runs on these chips.
+
+## Scope and implementation split
+
+- The main `Cat` application remains the Rust desktop/terminal edition.
+- Embedded ESP support requires a different rendering and input layer: a microcontroller does not provide the desktop terminal APIs used by the current `std` + `crossterm` program.
+- The Bruce Firmware integration is planned as a separate project, **Cat-BFW**, written in C++ and integrated with Bruce's application/plugin model.
+- The first hardware validation target is ESP32-S3 (M5Stack StickS3). Other targets are added by family and verified against actual boards.
+- A chip-family entry is not equivalent to board support. Display controller, display bus, GPIO mapping, buttons/encoder, flash layout and PSRAM must be configured per board.
+
+## ESP target inventory
+
+| Family / SoC | CPU architecture family | Port status |
+|---|---|---|
+| ESP8266 / ESP8285 | Xtensa | Planned; legacy target |
+| ESP32 (classic) | Xtensa | Planned |
+| ESP32-S2 | Xtensa | Planned |
+| ESP32-S3 | Xtensa | First hardware target; not yet implemented |
+| ESP32-C2 | RISC-V | Planned; framework/package constraints apply |
+| ESP32-C3 | RISC-V | Planned |
+| ESP32-C5 | RISC-V | Planned |
+| ESP32-C6 | RISC-V | Planned |
+| ESP32-C61 | RISC-V | Planned; framework/package constraints apply |
+| ESP32-H2 | RISC-V | Planned |
+| ESP32-H4 | RISC-V | Planned; verify toolchain availability |
+| ESP32-H21 | RISC-V | Planned; verify toolchain availability |
+| ESP32-P4 | RISC-V | Planned |
+| ESP32-S31 | RISC-V | Planned; verify toolchain availability |
+
+This inventory covers the major general-purpose Espressif MCU families and notable derivatives. It does not imply every module SKU or every third-party development board is supported. New SoCs should be added only after checking the target against the selected ESP-IDF release and its toolchain.
+
+## Planned validation levels
+
+1. **Listed** — family is recorded in this inventory.
+2. **Buildable** — the selected ESP-IDF/Arduino toolchain can compile the Cat embedded port for the target.
+3. **Board-tested** — firmware boots on a named physical board and its display/input peripherals work.
+4. **Bruce-integrated** — the Cat-BFW application builds and runs inside the supported Bruce Firmware version on that board.
+
+Do not describe a target as supported above the highest level actually verified. A successful cross-build is not a hardware runtime test.
+
+## Architecture notes
+
+- Xtensa and RISC-V are different instruction-set families; they need different compiler/toolchain configurations.
+- ESP32-S3 is an Xtensa LX7 dual-core MCU. ESP32-C/S/H/P families include RISC-V-based parts; check each SoC's datasheet and the selected ESP-IDF target rather than assuming all ESP32 chips share one ISA.
+- ESP8266/ESP8285 are included as legacy Espressif targets, but they are outside the ESP32-series Arduino core's guaranteed interoperability.
+- ESP32-C2 and ESP32-C61 may have different Arduino packaging/integration requirements from the commonly prebuilt Arduino-ESP32 targets. ESP-IDF target support is the source of truth for the embedded implementation.
+
+## References
+
+- [Espressif Product Selector — chip comparison](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/hw-reference/chip-series-comparison.html)
+- [Arduino-ESP32 — supported SoCs and board families](https://docs.espressif.com/projects/arduino-esp32/en/latest/getting_started.html)
+- [Arduino-ESP32 — boards and SoC families](https://docs.espressif.com/projects/arduino-esp32/en/latest/boards/boards.html)
+- [ESP-IDF — build system and target selection](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/build-system.html)
