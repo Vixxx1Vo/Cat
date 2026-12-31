@@ -60,7 +60,9 @@ jobs:
 
       - name: Check formatting
         if: matrix.target == 'x86_64-unknown-linux-gnu'
+        working-directory: RES/WORK
         run: cargo fmt --all -- --check
 
       - name: Compile for target
+        working-directory: RES/WORK
         run: cargo check --release --target ${{ matrix.target }}
