@@ -15,6 +15,8 @@ Cat/
 │   ├── macOS/              # macOS launcher
 │   ├── Linux/              # Linux launcher
 │   └── BSD/                # BSD launcher
+├── PORTS/
+│   └── ESP/                # ESP-family embedded port roadmap
 ├── LICENSE
 └── README.md
 ```
@@ -87,6 +89,14 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 This project intentionally targets general-purpose Windows, macOS, Linux and BSD-family systems. Bare-metal `no_std` targets (microcontrollers, bootloaders, GPUs and similar) are not application targets for this terminal program: they do not provide the operating-system terminal and process environment it requires.
 
 See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
+
+## Espressif ESP-family port roadmap
+
+The repository tracks the Espressif microcontroller families targeted by a future embedded port. The inventory is maintained in [PORTS/ESP/README.md](PORTS/ESP/README.md).
+
+**Important:** this does not mean the current Rust terminal executable runs on ESP chips. The existing application depends on `std`, process I/O and `crossterm`, while bare-metal ESP firmware has no desktop terminal. The ESP port therefore requires a separate embedded implementation and display/input backend. The planned Bruce Firmware edition will be a separate C++ project; it will not replace or silently change the Rust desktop application.
+
+The target inventory covers ESP8266/ESP8285 and the ESP32 families, including classic ESP32, S2/S3, C-series, H-series, P4 and S31. Actual build support will be claimed only after the relevant ESP-IDF/Arduino toolchain, board peripherals and runtime behavior have been verified. SoC variants and modules are not interchangeable: a board's display, buttons, flash and PSRAM still need a board-specific configuration.
 
 ## Installing Rust
 
