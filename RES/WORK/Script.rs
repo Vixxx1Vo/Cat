@@ -77,8 +77,8 @@ fn main() -> io::Result<()> {
         return Ok(());
     }
     let animation = match mode {
-        CatMode::Main => include_str!("3Dc.txt"),
-        CatMode::Mini => include_str!("3Dc2.txt"),
+        CatMode::Main => include_str!("../TEXT/3Df.txt"),
+        CatMode::Mini => include_str!("../TEXT/3Df2.txt"),
         CatMode::Quit => unreachable!(),
     };
     let frames: Vec<&str> = animation.trim_end_matches('\n').split(FRAME_SEPARATOR).collect();
