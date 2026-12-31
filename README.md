@@ -8,8 +8,8 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 Cat/
 ├── .github/              # GitHub Actions
 ├── RES/
-│   ├── WORK/              # Rust source, Cargo manifest and animation frames
-│   └── TEXT/              # Installation notes and text documentation
+│   ├── WORK/              # Rust source and Cargo manifest
+│   └── TEXT/              # Animation frames and text resources
 ├── RUN/
 │   ├── Windows/           # Windows launchers
 │   ├── macOS/              # macOS launcher
@@ -95,6 +95,53 @@ See the [official Rust platform support list](https://doc.rust-lang.org/rustc/pl
 
 Install Rust from [rustup.rs](https://rustup.rs/). See [RustInstall.txt](RES/TEXT/RustInstall.txt) for platform notes.
 
+## Installing Rust
+
+Rust and Cargo are required to build and run Cat. Install the stable toolchain with the official installer: [rustup.rs](https://rustup.rs/).
+
+### Windows (x86, x86_64 and ARM64)
+
+1. Download and run the installer from [rustup.rs](https://rustup.rs/).
+2. Open a new PowerShell or Command Prompt.
+3. Verify the installation with `rustc --version` and `cargo --version`.
+
+For Snapdragon X PCs, use the native ARM64 toolchain when available (`aarch64-pc-windows-msvc`).
+
+### macOS (Apple Silicon and Intel)
+
+If prompted, install the Xcode Command Line Tools:
+
+```sh
+xcode-select --install
+```
+
+Install Rust from [rustup.rs](https://rustup.rs/). Apple Silicon uses `aarch64-apple-darwin`; Intel Macs use `x86_64-apple-darwin`.
+
+### Linux
+
+Install Rust using [rustup.rs](https://rustup.rs/), or run the official installer:
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
+
+Some distributions also need a C compiler and linker (for example, `build-essential` on Debian/Ubuntu or `base-devel` on Arch Linux).
+
+### BSD family
+
+Install Rust and Cargo using the operating system's package manager, or follow the official instructions at [rust-lang.org/tools/install](https://rust-lang.org/tools/install/).
+
+### Cross-compilation
+
+Add the standard library for the destination target, then build from `RES/WORK`. For example:
+
+```sh
+rustup target add aarch64-unknown-linux-gnu
+cargo build --release --target aarch64-unknown-linux-gnu
+```
+
+Cross-compilation may require a matching linker, SDK or C toolchain. A successful cross-build is not a runtime test. See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
+
 ## Run
 
 Use the launcher for your operating system:
@@ -124,8 +171,8 @@ Cross-compiling may also require a platform linker, SDK or C toolchain. A succes
 
 ## Project files
 
-- `RES/WORK/` — Rust application, Cargo manifest and animation frames.
-- `RES/TEXT/` — Rust installation notes and text documentation.
+- `RES/WORK/` — Rust application and Cargo manifest.
+- `RES/TEXT/` — animation frame data (`3Df.txt`, `3Df2.txt`) and text resources.
 - `RUN/Windows/`, `RUN/macOS/`, `RUN/Linux/`, `RUN/BSD/` — OS-specific launchers.
 - `.github/` — GitHub Actions workflows.
 - `LICENSE` — Apache License 2.0.
