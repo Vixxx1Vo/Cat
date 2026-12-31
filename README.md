@@ -88,13 +88,6 @@ This project intentionally targets general-purpose Windows, macOS, Linux and BSD
 
 See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
 
-## Requirements
-
-- Rust stable and Cargo.
-- A terminal that supports cursor control.
-
-Install Rust from [rustup.rs](https://rustup.rs/). See [RustInstall.txt](RES/TEXT/RustInstall.txt) for platform notes.
-
 ## Installing Rust
 
 Rust and Cargo are required to build and run Cat. Install the stable toolchain with the official installer: [rustup.rs](https://rustup.rs/).
@@ -172,7 +165,7 @@ Cross-compiling may also require a platform linker, SDK or C toolchain. A succes
 ## Project files
 
 - `RES/WORK/` — Rust application and Cargo manifest.
-- `RES/TEXT/` — animation frame data (`3Df.txt`, `3Df2.txt`) and text resources.
+- `RES/TEXT/3Df.txt` and `RES/TEXT/3Df2.txt` — 72 main and mini animation frames each.
 - `RUN/Windows/`, `RUN/macOS/`, `RUN/Linux/`, `RUN/BSD/` — OS-specific launchers.
 - `.github/` — GitHub Actions workflows.
 - `LICENSE` — Apache License 2.0.
