@@ -124,7 +124,7 @@ jobs:
       - name: Install NASM
         run: |
           sudo apt-get update
-          sudo apt-get install -y nasm
+          sudo apt-get install -y nasm pasmo
       - name: Build C99 reference
         run: |
           cmake -S PORTS/C/RES/WORK -B build/cat-c
@@ -144,12 +144,17 @@ jobs:
           sh PORTS/ASM_DOS/RUN/build.sh
           test -s PORTS/ASM_DOS/build/CAT.COM
           file PORTS/ASM_DOS/build/CAT.COM
+      - name: Assemble Z80 CP/M COM image
+        run: |
+          sh PORTS/ASM_CPM/RUN/build.sh
+          test -s PORTS/ASM_CPM/build/CAT.COM
       - name: Check OS-specific QB64 source copies
         run: |
           test -s PORTS/BASIC/RES/WORK/qb64/cat.bas
           test -s PORTS/BASIC_Linux/RES/WORK/qb64/cat.bas
           test -s PORTS/BASIC_Windows/RES/WORK/qb64/cat.bas
           test -s PORTS/BASIC_Windows95/RES/WORK/cat.bas
+          test -s PORTS/BASIC_CPM/RES/WORK/CAT.BAS
           test -s PORTS/C_OS2/RES/WORK/cat.c
       - name: Build ESP32-S3 StickS3 firmware
         run: |
@@ -196,6 +201,7 @@ jobs:
           sh -n PORTS/ASM_Linux/RUN/run.sh
           sh -n PORTS/ASM_DOS/RUN/build.sh
           sh -n PORTS/ASM_DOS/RUN/run.sh
+          sh -n PORTS/ASM_CPM/RUN/build.sh
           sh -n PORTS/ASM_C64/RUN/build.sh
           sh -n PORTS/ASM_C64/RUN/run.sh
           sh -n PORTS/Rust_UEFI/RUN/build.sh
