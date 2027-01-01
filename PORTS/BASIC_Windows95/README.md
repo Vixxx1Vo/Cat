@@ -11,7 +11,7 @@ This is deliberately separate from `BASIC_Windows` (QB64-PE on modern Windows). 
 ## Requirements
 
 - Windows 95 with its MS-DOS prompt / DOS virtual machine.
-- A compatible 16-bit QBASIC interpreter, such as QBASIC 4.5. The interpreter is not bundled.
+- A compatible 16-bit QBASIC interpreter, such as QBASIC 1.1. The interpreter is not bundled.
 - A CPU/VM capable of running the interpreter's 16-bit x86 code.
 
 ## Run
