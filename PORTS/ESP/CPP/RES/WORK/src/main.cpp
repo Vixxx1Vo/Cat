@@ -32,8 +32,8 @@ bool indexFrames(const char* data) {
       start = i + 1;
     }
   }
-  const size_t end = total;
-  while (end > start && (pgm_read_byte(data + end - 1) == '\\n' || pgm_read_byte(data + end - 1) == '\\r')) --((size_t&)end);
+  size_t end = total;
+  while (end > start && (pgm_read_byte(data + end - 1) == '\n' || pgm_read_byte(data + end - 1) == '\r')) --end;
   if (frameCount < 72 && end >= start) {
     frameOffsets[frameCount] = start;
     frameLengths[frameCount] = end - start;
@@ -47,7 +47,7 @@ void drawFrame() {
   static char buffer[2048];
   const size_t copyLen = min(len, sizeof(buffer) - 1);
   for (size_t i = 0; i < copyLen; ++i) buffer[i] = (char)pgm_read_byte(activeData + frameOffsets[frameIndex] + i);
-  buffer[copyLen] = '\\0';
+  buffer[copyLen] = '\0';
   M5.Display.fillScreen(TFT_BLACK);
   M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
   M5.Display.setTextSize(miniMode ? 1 : 1);
