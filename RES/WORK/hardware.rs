@@ -219,12 +219,162 @@ pub enum StorageError {
     UnexpectedEof,
     OffsetOverflow,
     InvalidReadCount,
+    InvalidFormat,
+    BufferTooSmall,
 }
 
 /// Minimal random-access contract implemented by a filesystem or board driver.
 /// Implementations may return short reads but must never write beyond out.
 pub trait ReadAt {
     fn read_at(&mut self, offset: u64, out: &mut [u8]) -> Result<usize, StorageError>;
+}
+
+/// Maximum number of frames indexed by the bounded external-resource reader.
+pub const MAX_INDEXED_FRAMES: usize = 72;
+
+/// Fixed-size directory for a CAT1 file. The 72 u32 offsets occupy 288 bytes;
+/// no frame data is cached and no heap allocation is performed.
+pub struct PackedFileIndex {
+    frame_offsets: [u32; MAX_INDEXED_FRAMES],
+    file_len: u64,
+}
+
+fn cached_byte<R: ReadAt>(
+    reader: &mut R,
+    cache: &mut [u8],
+    cache_start: &mut u64,
+    cache_len: &mut usize,
+    offset: u64,
+) -> Result<u8, StorageError> {
+    let cache_end = cache_start.checked_add(*cache_len as u64)
+        .ok_or(StorageError::OffsetOverflow)?;
+    if offset >= *cache_start && offset < cache_end {
+        return Ok(cache[(offset - *cache_start) as usize]);
+    }
+    if cache.is_empty() {
+        return Err(StorageError::BufferTooSmall);
+    }
+    *cache_start = offset;
+    *cache_len = reader.read_at(offset, cache)?;
+    if *cache_len > cache.len() {
+        return Err(StorageError::InvalidReadCount);
+    }
+    if *cache_len == 0 {
+        return Err(StorageError::UnexpectedEof);
+    }
+    Ok(cache[0])
+}
+
+impl PackedFileIndex {
+    /// Validates and indexes a CAT1 file in one sequential pass.
+    /// Caller supplies a small reusable I/O cache (256 bytes is a good default).
+    pub fn build<R: ReadAt>(
+        reader: &mut R,
+        file_len: u64,
+        cache: &mut [u8],
+    ) -> Result<Self, StorageError> {
+        if file_len < 6 || file_len > u32::MAX as u64 || cache.is_empty() {
+            return Err(StorageError::InvalidFormat);
+        }
+        let mut cache_start = u64::MAX;
+        let mut cache_len = 0usize;
+        let mut header = [0u8; 6];
+        for (index, byte) in header.iter_mut().enumerate() {
+            *byte = cached_byte(reader, cache, &mut cache_start, &mut cache_len, index as u64)?;
+        }
+        if &header[..4] != b"CAT1"
+            || header[4] as usize != MAX_INDEXED_FRAMES
+            || header[5] as usize != CAT1_GLYPHS.len()
+        {
+            return Err(StorageError::InvalidFormat);
+        }
+
+        let mut result = Self { frame_offsets: [0; MAX_INDEXED_FRAMES], file_len };
+        let mut offset = 6u64;
+        for frame in 0..MAX_INDEXED_FRAMES {
+            result.frame_offsets[frame] =
+                u32::try_from(offset).map_err(|_| StorageError::OffsetOverflow)?;
+            let height = cached_byte(reader, cache, &mut cache_start, &mut cache_len, offset)?;
+            offset = offset.checked_add(1).ok_or(StorageError::OffsetOverflow)?;
+            for _ in 0..height {
+                let width = cached_byte(reader, cache, &mut cache_start, &mut cache_len, offset)? as usize;
+                offset = offset.checked_add(1).ok_or(StorageError::OffsetOverflow)?;
+                let mut decoded = 0usize;
+                while decoded < width {
+                    let count = cached_byte(reader, cache, &mut cache_start, &mut cache_len, offset)? as usize;
+                    let glyph_offset = offset.checked_add(1).ok_or(StorageError::OffsetOverflow)?;
+                    let glyph = cached_byte(reader, cache, &mut cache_start, &mut cache_len, glyph_offset)?;
+                    if count == 0 || glyph as usize >= CAT1_GLYPHS.len() {
+                        return Err(StorageError::InvalidFormat);
+                    }
+                    decoded = decoded.checked_add(count).ok_or(StorageError::OffsetOverflow)?;
+                    if decoded > width {
+                        return Err(StorageError::InvalidFormat);
+                    }
+                    offset = offset.checked_add(2).ok_or(StorageError::OffsetOverflow)?;
+                }
+            }
+        }
+        if offset != file_len {
+            return Err(StorageError::InvalidFormat);
+        }
+        Ok(result)
+    }
+
+    pub const fn file_len(&self) -> u64 { self.file_len }
+
+    /// Decodes one requested row from external storage into caller-owned memory.
+    /// The caller reuses both the I/O cache and row buffer between calls.
+    pub fn decode_row<R: ReadAt>(
+        &self,
+        reader: &mut R,
+        cache: &mut [u8],
+        frame_index: usize,
+        row_index: usize,
+        output: &mut [u8],
+    ) -> Result<usize, StorageError> {
+        if frame_index >= MAX_INDEXED_FRAMES || cache.is_empty() {
+            return Err(StorageError::InvalidFormat);
+        }
+        let mut cache_start = u64::MAX;
+        let mut cache_len = 0usize;
+        let mut offset = self.frame_offsets[frame_index] as u64;
+        let height = cached_byte(reader, cache, &mut cache_start, &mut cache_len, offset)? as usize;
+        offset = offset.checked_add(1).ok_or(StorageError::OffsetOverflow)?;
+        if row_index >= height {
+            return Err(StorageError::InvalidFormat);
+        }
+
+        for row in 0..=row_index {
+            let width = cached_byte(reader, cache, &mut cache_start, &mut cache_len, offset)? as usize;
+            offset = offset.checked_add(1).ok_or(StorageError::OffsetOverflow)?;
+            if row == row_index && output.len() < width {
+                return Err(StorageError::BufferTooSmall);
+            }
+            let mut written = 0usize;
+            while written < width {
+                let count = cached_byte(reader, cache, &mut cache_start, &mut cache_len, offset)? as usize;
+                let glyph_offset = offset.checked_add(1).ok_or(StorageError::OffsetOverflow)?;
+                let glyph = cached_byte(reader, cache, &mut cache_start, &mut cache_len, glyph_offset)? as usize;
+                if count == 0 || glyph >= CAT1_GLYPHS.len() {
+                    return Err(StorageError::InvalidFormat);
+                }
+                let end = written.checked_add(count).ok_or(StorageError::OffsetOverflow)?;
+                if end > width {
+                    return Err(StorageError::InvalidFormat);
+                }
+                if row == row_index {
+                    output[written..end].fill(CAT1_GLYPHS[glyph]);
+                }
+                written = end;
+                offset = offset.checked_add(2).ok_or(StorageError::OffsetOverflow)?;
+            }
+            if row == row_index {
+                return Ok(width);
+            }
+        }
+        Err(StorageError::InvalidFormat)
+    }
 }
 
 /// Fills a caller-owned buffer despite short reads. No heap allocation or
@@ -311,6 +461,44 @@ mod tests {
                 <= plan.cat_owned_budget_bytes as usize
         );
         assert_eq!(plan.frame_cache_frames, 0);
+    }
+
+    #[test]
+    fn external_cat1_index_validates_and_decodes_with_bounded_buffers() {
+        let mut bytes = [0u8; 294];
+        bytes[..6].copy_from_slice(b"CAT1\\x48\\x08");
+        for frame in 0..MAX_INDEXED_FRAMES {
+            let start = 6 + frame * 4;
+            bytes[start] = 1;      // height
+            bytes[start + 1] = 3;  // row width
+            bytes[start + 2] = 3;  // run length
+            bytes[start + 3] = 1;  // '^'
+        }
+        let mut reader = SliceReader { bytes: &bytes, max_chunk: 7 };
+        let mut cache = [0u8; 16];
+        let index = PackedFileIndex::build(&mut reader, bytes.len() as u64, &mut cache).unwrap();
+        assert_eq!(index.file_len(), 294);
+        let mut row = [0u8; 8];
+        let width = index.decode_row(&mut reader, &mut cache, 71, 0, &mut row).unwrap();
+        assert_eq!(width, 3);
+        assert_eq!(&row[..width], b"^^^");
+    }
+
+    #[test]
+    fn external_cat1_rejects_trailing_or_malformed_data() {
+        let mut bytes = [0u8; 295];
+        bytes[..6].copy_from_slice(b"CAT1\\x48\\x08");
+        for frame in 0..MAX_INDEXED_FRAMES {
+            let start = 6 + frame * 4;
+            bytes[start] = 1;
+            bytes[start + 1] = 1;
+            bytes[start + 2] = 1;
+            bytes[start + 3] = 1;
+        }
+        let mut reader = SliceReader { bytes: &bytes, max_chunk: 32 };
+        let mut cache = [0u8; 32];
+        assert_eq!(PackedFileIndex::build(&mut reader, bytes.len() as u64, &mut cache),
+            Err(StorageError::InvalidFormat));
     }
 
     #[test]
