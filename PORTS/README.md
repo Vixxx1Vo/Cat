@@ -10,16 +10,23 @@ Every port is independently selectable. A user should be able to identify the la
 - [Hardware compatibility: RAM generations and storage](HARDWARE.md) — legacy to future memory classes, storage buses and host-driver boundaries.
 - [Memory contract](MEMORY.md) — 1024-byte core ceiling plus the ESP-specific 24 KiB and 1024 KB profiles and evidence requirements.
 - [Crash-log contract](LOGGING.md) — per-port `RES/LOGS/latest.log` paths and platform-specific logging behavior.
+- [Architecture and compiler target inventory](ARCHITECTURES.md) — expanded ISA families and Rust/LLVM/GCC/specialist toolchains.
+- [Firmware application roadmap](FIRMWARE.md) — BIOS, UEFI, coreboot, U-Boot, Open Firmware and LinuxBoot.
 
 ## Port families and current status
 
-- **Rust** — implemented desktop terminal frontend and allocation-free `no_std` core: [RUST/](RUST/README.md).
+- **Rust (primary implementation)** — implemented desktop terminal frontend and allocation-free `no_std` core in the root `RES/WORK/` source tree; this is the reference behavior for ports.
 - **C** — C99 desktop reference with independent Main/Mini text resources and RES/WORK/RUN layout: [C/](C/README.md).
 - **C++** — C++17 desktop reference with independent resources; ESP32-S3 firmware uses LittleFS resources separately: [CPP/](CPP/README.md).
 - **Assembly** — NASM Linux x86-64 resource-streaming smoke source present; other ISAs planned: [ASM/](ASM/README.md).
 - **BASIC** — QB64-PE file-backed player present; historical dialects remain planned: [BASIC/](BASIC/README.md).
 - **Espressif** — ESP32-S3 C++ prototype and browser JS edition, with other SoCs on the roadmap: [ESP/](ESP/README.md).
 - **Firmware applications** — BIOS/UEFI/bootloader backends are tracked separately in [FIRMWARE.md](FIRMWARE.md); they remain planned until build and runtime tests prove otherwise.
+- **Firmware applications** — BIOS/UEFI/bootloader backends are tracked separately in [FIRMWARE.md](FIRMWARE.md); they remain planned until build and runtime tests prove otherwise.
+
+## Architecture coverage
+
+The project tracks the union of targets exposed by Rust, LLVM, GCC, specialist embedded compilers, firmware projects and emulators. See [ARCHITECTURES.md](ARCHITECTURES.md). This inventory is a discovery list, not a claim that all targets are implemented.
 
 ## Architecture coverage
 
