@@ -58,3 +58,10 @@ Do not describe a target as supported above the highest level actually verified.
 
 - [C++ firmware port](CPP/README.md) — PlatformIO/Arduino, first target M5Stack StickS3 (ESP32-S3).
 - [JavaScript edition](JS/README.md) — browser-based player for the same 72-frame resources; intended for JS enthusiasts and desktop testing, not as a universal MCU runtime.
+
+
+## Memory budget and input
+
+All embedded ports follow the [shared 1 KiB RAM contract](../MEMORY.md): keep animation resources in Flash/ROM, decode one frame or line at a time, reuse bounded scratch storage and avoid heap allocation. ESP-IDF, Arduino core, RTOS, display drivers and framework buffers can consume additional RAM; report them separately and do not claim the entire firmware uses only 1 KiB. Each board profile must list static Cat RAM, stack, scratch buffers and measured peak.
+
+Use the board's physical buttons, encoder or GPIO for input. The shared logical actions and suggested mappings are in [INPUT.md](../INPUT.md).
