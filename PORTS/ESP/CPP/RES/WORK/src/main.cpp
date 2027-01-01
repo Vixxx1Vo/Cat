@@ -1,4 +1,6 @@
-#include <Arduino.h>\n// Standalone Arduino/M5Unified frontend for the StickS3 ESP32-S3 profile.\n// This prototype currently uses text frames and exceeds Cat's 1 KiB RAM cap.
+#include <Arduino.h>
+// Standalone Arduino/M5Unified frontend for the StickS3 ESP32-S3 profile.
+// This prototype currently uses text frames and exceeds Cat's 1 KiB RAM cap.
 #include <M5Unified.h>
 #include <cstring>
 #include "frame_data.hpp"
@@ -14,7 +16,8 @@ size_t frameCount = 0;
 size_t frameIndex = 0;
 bool miniMode = false;
 
-// Scan the PROGMEM text resource once and build per-frame byte ranges.\n// The two size_t tables consume RAM and are part of Cat-owned memory.
+// Scan the PROGMEM text resource once and build per-frame byte ranges.
+// The two size_t tables consume RAM and are part of Cat-owned memory.
   const size_t total = strlen_P(data);
   size_t start = 0;
   frameCount = 0;
@@ -42,7 +45,9 @@ bool miniMode = false;
   return frameCount == 72;
 }
 
-// Copy and render the current complete frame. The 2048-byte static buffer\n// is intentionally documented as a prototype limitation: it alone exceeds\n// the shared 1024-byte Cat-owned RAM budget.
+// Copy and render the current complete frame. The 2048-byte static buffer
+// is intentionally documented as a prototype limitation: it alone exceeds
+// the shared 1024-byte Cat-owned RAM budget.
   const size_t len = frameLengths[frameIndex];
   static char buffer[2048];
   const size_t copyLen = min(len, sizeof(buffer) - 1);
