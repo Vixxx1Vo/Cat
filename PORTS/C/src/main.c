@@ -1,3 +1,4 @@
+#define _POSIX_C_SOURCE 200809L
 /* C99 streaming terminal port. Run from repository root. */
 #include <stdio.h>
 #include <string.h>
