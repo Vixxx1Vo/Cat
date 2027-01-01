@@ -60,6 +60,8 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Install Rust and target
         uses: dtolnay/rust-toolchain@stable
@@ -127,6 +129,8 @@ jobs:
           - nvptx64-nvidia-cuda
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
