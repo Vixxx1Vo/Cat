@@ -12,7 +12,7 @@ if (main.length !== 72 || mini.length !== 72) throw new Error("Cat animation mus
 const screen = document.querySelector("#cat");
 let frames = main, index = 0;
 let mode = "MAIN";
-function draw() { screen.textContent = frames[index] + `\\n\\n${mode} · 10 FPS · [M] mode · [Q] stop`; index = (index + 1) % frames.length; }
+function draw() { screen.textContent = frames[index] + `\n\n${mode} · 10 FPS · [M] mode · [Q] stop`; index = (index + 1) % frames.length; }
 const timer = setInterval(draw, FRAME_MS); draw();
 addEventListener("keydown", event => {
   if (event.key.toLowerCase() === "m") { frames = frames === main ? mini : main; mode = frames === main ? "MAIN" : "MINI"; index = 0; draw(); }
