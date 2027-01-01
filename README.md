@@ -16,7 +16,7 @@ Cat/
 │   ├── Linux/              # Linux launcher
 │   └── BSD/                # BSD launcher
 ├── PORTS/
-│   └── ESP/                # ESP-family embedded port roadmap
+│   └── ESP/                # ESP-family ports (C++, JavaScript) and roadmap
 ├── LICENSE
 └── README.md
 ```
@@ -187,6 +187,12 @@ SHA-256 is not required to build or run Cat. If you publish a release, you may o
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+
+### Embedded editions
+
+- [ESP C++ firmware (M5Stack StickS3 / ESP32-S3)](PORTS/ESP/CPP/README.md)
+- [JavaScript browser edition](PORTS/ESP/JS/README.md)
+- [ESP family and validation roadmap](PORTS/ESP/README.md)
 
 ### Embedded editions
 
