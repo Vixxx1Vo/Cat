@@ -1,4 +1,4 @@
-' Cat - QBASIC 4.5 / Windows 95 DOS VM smoke test
+' Cat - QBASIC 1.1 / Windows 95 DOS VM smoke test
 ' Text-mode only. This is not yet the shared 72-frame animation player.
 
 CLS
@@ -6,7 +6,7 @@ COLOR 7, 0
 LOCATE 2, 25
 PRINT "CAT - WINDOWS 95 / QBASIC"
 LOCATE 5, 28
-PRINT " /\_/\\"
+PRINT " /\_/\"
 LOCATE 6, 28
 PRINT "( o.o )"
 LOCATE 7, 28
