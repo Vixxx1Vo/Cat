@@ -168,6 +168,35 @@ jobs:
           sh -n PORTS/C_Linux/RUN/build.sh
           sh -n PORTS/C_Linux/RUN/run.sh
 
+
+  uefi-application-build:
+    name: Rust UEFI x86_64 PE/COFF build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-unknown-uefi
+      - name: Build UEFI application
+        working-directory: PORTS/Rust_UEFI/RES/WORK
+        run: cargo build --release --target x86_64-unknown-uefi
+      - name: Verify EFI image exists
+        run: test -s PORTS/Rust_UEFI/RES/WORK/target/x86_64-unknown-uefi/release/cat_uefi.efi
+
+  commodore-64-assembly-build:
+    name: ca65 / Commodore 64 PRG build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cc65
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cc65
+      - name: Assemble and link C64 program
+        run: sh PORTS/ASM_C64/RUN/build.sh
+      - name: Verify PRG image exists
+        run: test -s PORTS/ASM_C64/build/cat-c64.prg
+
   no-std-core:
     name: no_std core / ${{ matrix.target }}
     runs-on: ubuntu-latest
