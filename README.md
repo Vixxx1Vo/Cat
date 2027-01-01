@@ -16,7 +16,8 @@ Cat/
 │   ├── Linux/              # Linux launcher
 │   └── BSD/                # BSD launcher
 ├── PORTS/
-│   └── ESP/                # ESP-family ports (C++, JavaScript) and roadmap
+│   ├── ESP/                # ESP-family ports (C++, JavaScript) and roadmap
+│   └── RUST/               # Rust architecture and ABI support guide
 ├── LICENSE
 └── README.md
 ```
@@ -101,7 +102,15 @@ The repository tracks the Espressif microcontroller families targeted by a futur
 
 The target inventory covers ESP8266/ESP8285 and the ESP32 families, including classic ESP32, S2/S3, C-series, H-series, P4 and S31. Actual build support will be claimed only after the relevant ESP-IDF/Arduino toolchain, board peripherals and runtime behavior have been verified. SoC variants and modules are not interchangeable: a board's display, buttons, flash and PSRAM still need a board-specific configuration.
 
-## Portable core and platform backends\n\nThe shared animation engine lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes static main/mini animation resources and a zero-allocation frame iterator. The terminal application is a separate optional frontend enabled by the default `terminal` feature. Embedded, kernel, firmware and legacy-system frontends can depend on the core without enabling that feature.\n\nThe `no_std` CI matrix currently checks representative ARM Cortex-M, RISC-V and freestanding x86_64 targets. This is a starting validation set, not a claim that every Rust target or every physical device is supported.\n\n## Installing Rust
+## Portable core and platform backends
+
+The shared animation engine lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes static main/mini animation resources and a zero-allocation frame iterator. The terminal application is a separate optional frontend enabled by the default `terminal` feature. Embedded, kernel, firmware and legacy-system frontends can depend on the core without enabling that feature.
+
+The `no_std` CI matrix currently checks representative ARM Cortex-M, RISC-V and freestanding x86_64 targets. The terminal CI separately checks the Linux x32 ABI (`x86_64-unknown-linux-gnux32`) and multiple non-x86 64-bit architectures. This is a starting validation set, not a claim that every Rust target or every physical device is supported.
+
+See [PORTS/RUST/README.md](PORTS/RUST/README.md) for architecture/ABI distinctions and support-level policy.
+
+## Installing Rust
 
 Rust and Cargo are required to build and run Cat. Install the stable toolchain with the official installer: [rustup.rs](https://rustup.rs/).
 
