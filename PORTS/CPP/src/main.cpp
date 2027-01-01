@@ -10,6 +10,7 @@
 #include <sys/select.h>
 #include <termios.h>
 #include <unistd.h>
+#include <sys/ioctl.h>
 #endif
 static bool keyReady(){
 #ifdef _WIN32
@@ -27,6 +28,20 @@ static int readKey(){
 #endif
 }
 static void logError(const char*s){std::ofstream f("CRUSH.log",std::ios::app);if(f)f<<"C++ port: "<<s<<'\n';}
+static unsigned termSize(bool columns) {
+#ifdef _WIN32
+ CONSOLE_SCREEN_BUFFER_INFO info{};
+ if(GetConsoleScreenBufferInfo(GetStdHandle(STD_OUTPUT_HANDLE),&info))
+  return columns ? static_cast<unsigned>(info.srWindow.Right-info.srWindow.Left+1)
+                 : static_cast<unsigned>(info.srWindow.Bottom-info.srWindow.Top+1);
+#else
+ winsize ws{};
+ if(ioctl(STDOUT_FILENO,TIOCGWINSZ,&ws)==0) {
+  unsigned n=columns?ws.ws_col:ws.ws_row; if(n) return n;
+ }
+#endif
+ return columns?80u:24u;
+}
 int main(int argc,char**argv){
  const char*path=argc>1?argv[1]:"RES/TEXT/3Df.txt"; std::ifstream in(path); std::string line; bool quit=false;
  if(!in){logError("cannot open animation resource");std::cerr<<"CAT: resource error\n";return 2;}
