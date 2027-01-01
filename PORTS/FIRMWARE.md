@@ -4,6 +4,11 @@ This is a roadmap, not a claim that Cat already runs on any listed firmware. Rus
 
 ## 1. UEFI application backend
 
+### Current repository implementation
+A first `Rust_UEFI` x86_64 application source now exists at [Rust_UEFI/](Rust_UEFI/README.md). It uses the UEFI text console and timer service to stream the embedded Main frames. CI is configured to build the PE/COFF image. It has not yet been boot-tested in OVMF/QEMU or on physical vendor firmware; IA32/AArch64 builds, GOP, keyboard input and filesystem-backed CAT1 loading remain next steps.
+
+
+
 ### Rust UEFI targets currently documented
 - i686-unknown-uefi
 - x86_64-unknown-uefi
