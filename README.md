@@ -27,6 +27,9 @@ Cat/
 - 72 pre-rendered ASCII frames per mode for a seamless 360° rotation loop.
 - 10 frames per second.
 - Portable Rust implementation with no CPU-specific assembly.
+- A `no_std` animation core that has no dependency on `std`, `crossterm`, heap allocation or an operating system.
+- Optional terminal frontend: `crossterm` is enabled only by the default `terminal` feature.
+- Bare-metal core checks for ARM Cortex-M, RISC-V and freestanding x86_64 targets in CI.
 - Broad target coverage across Windows, macOS, Linux and BSD-family operating systems.
 - Supports multiple CPU families where Rust provides a usable `std` target, including x86, x86_64, ARM/ARM64, RISC-V, PowerPC, LoongArch, s390x and SPARC.
 - Choose the main cat with `0` or the mini/widget mode with `1` before the animation appears; `Q` quits. The `--main` and `--mini` arguments can select a mode directly.
@@ -94,11 +97,11 @@ See the [official Rust platform support list](https://doc.rust-lang.org/rustc/pl
 
 The repository tracks the Espressif microcontroller families targeted by a future embedded port. The inventory is maintained in [PORTS/ESP/README.md](PORTS/ESP/README.md).
 
-**Important:** this does not mean the current Rust terminal executable runs on ESP chips. The existing application depends on `std`, process I/O and `crossterm`, while bare-metal ESP firmware has no desktop terminal. The ESP port therefore requires a separate embedded implementation and display/input backend. The embedded C++ implementation and browser JavaScript edition live inside `PORTS/ESP/`; they do not replace or silently change the Rust desktop application.
+**Important:** this does not mean the current Rust terminal executable runs on ESP chips. The terminal frontend depends on `std` and optional `crossterm`, but the shared animation core is `no_std` and uses only static frame data. Bare-metal ports supply their own display, timing and input backends. The embedded C++ implementation and browser JavaScript edition live inside `PORTS/ESP/`; they do not replace or silently change the Rust desktop application.
 
 The target inventory covers ESP8266/ESP8285 and the ESP32 families, including classic ESP32, S2/S3, C-series, H-series, P4 and S31. Actual build support will be claimed only after the relevant ESP-IDF/Arduino toolchain, board peripherals and runtime behavior have been verified. SoC variants and modules are not interchangeable: a board's display, buttons, flash and PSRAM still need a board-specific configuration.
 
-## Installing Rust
+## Portable core and platform backends\n\nThe shared animation engine lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes static main/mini animation resources and a zero-allocation frame iterator. The terminal application is a separate optional frontend enabled by the default `terminal` feature. Embedded, kernel, firmware and legacy-system frontends can depend on the core without enabling that feature.\n\nThe `no_std` CI matrix currently checks representative ARM Cortex-M, RISC-V and freestanding x86_64 targets. This is a starting validation set, not a claim that every Rust target or every physical device is supported.\n\n## Installing Rust
 
 Rust and Cargo are required to build and run Cat. Install the stable toolchain with the official installer: [rustup.rs](https://rustup.rs/).
 
