@@ -61,3 +61,12 @@ The 1024-byte figure is a design ceiling, not a measured result for every implem
 - Generic C, C++, assembly and BASIC implementations are planned and have no measured runtime footprint.
 
 Therefore **no current port is `1KIB-VERIFIED`**. Do not infer compliance from `no_std`, static resources or a successful compile. A valid claim requires a documented target, compiler/toolchain version, linker map or equivalent static accounting, worst-case stack evidence, and a complete Cat-owned memory ledger.
+
+
+## ESP constrained profile: 24 KiB
+
+ESP32-S3 has a separate selectable **24 KiB Cat-owned RAM ceiling**. This does not replace the strict 1 KiB core profile and is not measured yet. A second selectable profile is **1024 KB (1 MiB) maximum**; it is a ceiling, not an allocation request. Default ESP profile: 24 KiB. Keep assets in Flash, stream-scan frame boundaries, render one bounded row at a time, and avoid full-frame copies and heap allocation. Measure Cat static data, stack high-water mark, driver allocations and free heap separately.
+
+## Future DDR6 and ECC DDR6
+
+DDR6 and ECC-capable DDR6 are planned compatibility targets, not supported hardware today. Reserve extensible capability identifiers for future generations, module types, ECC modes, SPD revisions and controller capabilities. Do not invent timing tables, pinouts, voltages, SPD fields or initialization sequences before authoritative specifications and real hardware exist. Cat can consume memory information exposed by OS/firmware APIs; it cannot initialize a DDR6 controller or make an unsupported DIMM compatible.
