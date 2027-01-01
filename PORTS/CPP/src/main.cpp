@@ -32,6 +32,7 @@ int main(int argc,char**argv){
  if(!in){logError("cannot open animation resource");std::cerr<<"CAT: resource error\n";return 2;}
  {std::ifstream m(".cat-running");if(m)logError("previous run ended unexpectedly");}
  {std::ofstream m(".cat-running");m<<"running\n";}
+ logError("session started");
  std::cout<<"CAT C++17 | Q: quit\n";
  while(!quit){
   std::cout<<"\x1b[H\x1b[2J";
