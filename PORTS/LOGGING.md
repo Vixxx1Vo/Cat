@@ -7,7 +7,7 @@ Native ports use `RES/LOGS/latest.log` inside each port directory:
 - `PORTS/ASM/RES/LOGS/latest.log`
 - `PORTS/BASIC/RES/LOGS/latest.log`
 
-The `latest.log` placeholders are empty by design; the user will populate them. Crash hooks are not wired yet. Once the log format/content is supplied, each port's startup, resource loading, runtime failure and unclean-exit paths can be connected to the appropriate log writer.
+The `RES/LOGS/` directories are reserved and kept in Git with `.gitkeep` files. No `latest.log` files are created: the user will add those. Crash hooks are not wired yet; after the log files and format are supplied, each port's startup, resource loading, runtime failure and unclean-exit paths can be connected to its log writer.
 
 Embedded ESP32-S3 keeps its persistent log at LittleFS `/CRUSH.log`; the browser edition stores log text in browser storage and exports it because browser code cannot silently write arbitrary local files.
 
