@@ -396,9 +396,7 @@ pub fn storage_snapshot_for(path: impl AsRef<std::path::Path>) -> StorageSnapsho
             average_read_latency_us: None, sequential_read_bytes_per_sec: None, rotational: None,
         };
     }
-    let (transport, capacity_bytes, rotational) = linux_block_metadata(&device);
-    let removable = std::fs::read_to_string(std::path::Path::new("/sys/class/block").join(std::fs::canonicalize(std::path::Path::new("/sys/dev/block").join(&device)).ok().and_then(|path| path.file_name().map(|name| name.to_os_string())).unwrap_or_default()).join("removable"))
-        .ok().and_then(|value| match value.trim() { "0" => Some(false), "1" => Some(true), _ => None });
+    let (transport, capacity_bytes, rotational, removable) = linux_block_metadata(&device);
     StorageSnapshot {
         transport, capacity_bytes, read_only: Some(read_only), removable,
         average_read_latency_us: None, sequential_read_bytes_per_sec: None, rotational,
