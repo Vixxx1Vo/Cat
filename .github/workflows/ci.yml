@@ -71,6 +71,11 @@ jobs:
         working-directory: RES/WORK
         run: cargo fmt --all -- --check
 
+      - name: Test shared core
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        working-directory: RES/WORK
+        run: cargo test --lib --no-default-features
+
       - name: Compile for target
         working-directory: RES/WORK
         run: cargo check --release --target ${{ matrix.target }}
