@@ -60,7 +60,18 @@ fn print_hardware_report() {
     println!("RAM available: {}", memory.available_bytes.map(|v| format!("{} bytes", v)).unwrap_or_else(|| "UNKNOWN".to_string()));
     println!("Memory pressure: {:?}", memory.pressure);
     println!("ECC telemetry: {:?}", memory.ecc);
+    println!("Physical RAM modules: UNKNOWN (SPD/firmware inventory adapter unavailable)");
     println!("Storage transport: {:?}", storage.transport);
+    println!(
+        "Storage capacity: {}",
+        storage.capacity_bytes
+            .map(|value| format!("{} bytes", value))
+            .unwrap_or_else(|| "UNKNOWN".to_string())
+    );
+    println!("Storage removable: {:?}", storage.removable);
+    println!("Storage rotational: {:?}", storage.rotational);
+    println!("Storage read latency: {:?}", storage.average_read_latency_us);
+    println!("Storage sequential throughput: {:?}", storage.sequential_read_bytes_per_sec);
     println!("Adaptive Cat budget: {} bytes", plan.cat_owned_budget_bytes);
     println!("Row / I-O buffers: {} / {} bytes", plan.row_buffer_bytes, plan.io_buffer_bytes);
     println!("Frame cache / prefetch: {} / {} frames", plan.frame_cache_frames, plan.prefetch_frames);
@@ -128,9 +139,45 @@ fn choose_mode() -> io::Result<CatMode> {
     }
 }
 
+/// Validates an external CAT1 resource using a fixed 256-byte I/O cache
+/// and a 288-byte frame directory. No whole-file allocation is performed.
+fn check_cat1(path: &str) -> io::Result<()> {
+    let mut reader = cat::host::FileReadAt::open(path)?;
+    let file_len = reader.len()?;
+    let mut cache = [0u8; 256];
+    let index = cat::hardware::PackedFileIndex::build(&mut reader, file_len, &mut cache)
+        .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("CAT1 validation failed: {error:?}")))?;
+    let mut row = [0u8; 255];
+    let mut decoded_rows = 0usize;
+
+    for frame in 0..cat::hardware::MAX_INDEXED_FRAMES {
+        let height = index.frame_height(&mut reader, &mut cache, frame)
+            .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("CAT1 frame header failed: {error:?}")))?;
+        if height > 0 {
+            index.decode_row(&mut reader, &mut cache, frame, 0, &mut row)
+                .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("CAT1 row decode failed: {error:?}")))?;
+            decoded_rows += 1;
+        }
+    }
+
+    println!("CAT1 resource: {path}");
+    println!("File size: {file_len} bytes");
+    println!("Validated frames: {}", cat::hardware::MAX_INDEXED_FRAMES);
+    println!("Random-access row probes: {decoded_rows}");
+    println!("Working buffers: 256-byte I/O cache + 255-byte row + 288-byte index");
+    Ok(())
+}
+
 /// Runs the terminal frontend: choose resource, validate, draw and poll keys.
 fn main() -> io::Result<()> {
     install_crash_logging();
+    if env::args().nth(1).as_deref() == Some("--check-cat1") {
+        let path = env::args().nth(2).ok_or_else(|| {
+            io::Error::new(io::ErrorKind::InvalidInput, "usage: cat --check-cat1 PATH")
+        })?;
+        check_cat1(&path)?;
+        return Ok(());
+    }
     if env::args().any(|arg| arg == "--hardware-report") {
         print_hardware_report();
         return Ok(());
