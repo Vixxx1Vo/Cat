@@ -17,6 +17,40 @@ pub enum MemoryKind {
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
+/// Physical packaging is independent of the DRAM/SRAM technology.
+/// Unknown is mandatory when firmware/OS does not expose a trustworthy inventory.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum MemoryModuleFormFactor {
+    Unknown, Soldered, Dip, Sip, Sipp, Simm, Dimm, SoDimm, FbDimm, Camm,
+    ProprietaryBoard, CorePlane, Drum,
+}
+
+/// One OS/firmware-reported module. Cat never configures the memory controller.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct MemoryModuleInfo {
+    pub capacity_bytes: Option<u64>,
+    pub technology: MemoryKind,
+    pub form_factor: MemoryModuleFormFactor,
+    pub ecc: EccState,
+    pub registered: Option<bool>,
+}
+
+/// Borrowed, allocation-free inventory supplied by a platform adapter.
+pub struct MemoryInventory<'a> {
+    pub modules: &'a [MemoryModuleInfo],
+}
+
+impl MemoryInventory<'_> {
+    pub fn module_count(&self) -> usize { self.modules.len() }
+
+    pub fn total_reported_capacity(&self) -> Option<u64> {
+        self.modules.iter().try_fold(0u64, |total, module| {
+            total.checked_add(module.capacity_bytes?)
+        })
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EccState {
     Unknown, ReportedEnabled, ReportedDisabled,
     CorrectedErrorsAvailable, UncorrectedErrorsAvailable,
@@ -51,7 +85,7 @@ impl MemorySnapshot {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum StorageTransport {
     Unknown, Floppy, Optical, Pata, Scsi, Sata, Sas, NvmePcie,
-    UsbMassStorage, CompactFlash, SdMmc, Emmc, Ufs, Network, RamDisk,
+    UsbMassStorage, CompactFlash, SdMmc, Emmc, Ufs, Network, RamDisk,\n    VirtioBlock, XenBlock, FireWire,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -141,19 +175,24 @@ pub fn plan_runtime(memory: MemorySnapshot, storage: StorageSnapshot) -> Runtime
             | StorageTransport::UsbMassStorage
             | StorageTransport::CompactFlash
             | StorageTransport::SdMmc
-    ) || storage.removable == Some(true)
+    ) || storage.removable == Some(true)\n        || storage.rotational == Some(true)
         || storage.average_read_latency_us.map(|latency| latency >= 10_000).unwrap_or(false);
 
+    let latency_io = match storage.average_read_latency_us {
+        Some(us) if us >= 10_000 => 256,
+        Some(us) if us >= 1_000 => 128,
+        Some(_) => 64,
+        None if slow_or_removable => 256,
+        None => 64,
+    };
     let desired_io: u16 = if critical {
         32
     } else if constrained {
         64
-    } else if slow_or_removable {
-        256
     } else if storage.transport == StorageTransport::NvmePcie {
         128
     } else {
-        64
+        latency_io
     };
 
     let allowed_buffers = budget.saturating_sub(64);
