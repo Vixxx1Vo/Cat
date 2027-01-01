@@ -108,6 +108,16 @@ This project intentionally targets general-purpose Windows, macOS, Linux and BSD
 
 See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
 
+## Multi-language ports and 1 KiB RAM profile
+
+The port catalog is maintained in [PORTS/README.md](PORTS/README.md). It documents language-specific toolchains, architecture/ISA, OS or bare-metal environment, ABI, SDK/package installation, input/output backend and verification status.
+
+The constrained runtime profile has a hard ceiling of **1024 bytes of Cat-owned RAM**. ROM/Flash/download size is unrestricted. Each language must use a bounded allocation strategy and publish a memory ledger; OS, runtime, terminal and driver allocations are reported separately. See [PORTS/MEMORY.md](PORTS/MEMORY.md).
+
+Desktop Rust keeps its normal `std` + `crossterm` frontend. The no_std core remains available to embedded and legacy ports. Desktop runtime overhead is not misrepresented as fitting inside the bare-metal 1 KiB Cat-owned RAM budget.
+
+Keyboard and physical-button mappings are standardized in [PORTS/INPUT.md](PORTS/INPUT.md).
+
 ## Espressif ESP-family port roadmap
 
 The repository tracks the Espressif microcontroller families targeted by a future embedded port. The inventory is maintained in [PORTS/ESP/README.md](PORTS/ESP/README.md).
