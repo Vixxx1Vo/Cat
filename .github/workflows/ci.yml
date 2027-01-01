@@ -71,6 +71,10 @@ jobs:
         working-directory: RES/WORK
         run: cargo fmt --all -- --check
 
+      - name: Verify generated CAT1 resources
+        if: matrix.target == 'x86_64-unknown-linux-gnu'
+        run: python3 tools/generate_cat1.py --check
+
       - name: Test shared core
         if: matrix.target == 'x86_64-unknown-linux-gnu'
         working-directory: RES/WORK
