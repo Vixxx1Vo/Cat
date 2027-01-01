@@ -193,9 +193,3 @@ Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 - [ESP C++ firmware (M5Stack StickS3 / ESP32-S3)](PORTS/ESP/CPP/README.md)
 - [JavaScript browser edition](PORTS/ESP/JS/README.md)
 - [ESP family and validation roadmap](PORTS/ESP/README.md)
-
-### Embedded editions
-
-- [ESP C++ firmware (M5Stack StickS3 / ESP32-S3)](PORTS/ESP/CPP/README.md)
-- [JavaScript browser edition](PORTS/ESP/JS/README.md)
-- [ESP family and validation roadmap](PORTS/ESP/README.md)
