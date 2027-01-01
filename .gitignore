@@ -1,0 +1,19 @@
+# Runtime diagnostics and unclean-exit markers
+CRUSH.log
+.cat-running
+CAT.RUN
+
+# Build outputs
+/build/
+/target/
+/.pio/
+*.o
+*.obj
+*.elf
+*.bin
+*.hex
+*.map
+
+# Local tooling
+.venv/
+__pycache__/
