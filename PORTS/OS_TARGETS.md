@@ -10,7 +10,7 @@ A concrete port directory has exactly one language and one execution OS/runtime:
 - `CPP_Linux`, `CPP_Windows`, `CPP_Haiku`
 - `ASM_DOS`, `ASM_C64`, `ASM_Linux`
 - `BASIC_Windows`, `BASIC_Linux`, `BASIC_Windows95`
-- `C_OS2`, `Rust_UEFI`, `Forth_OpenFirmware`
+- `C_OS2`, `ASM_CPM`, `BASIC_CPM`, `Rust_UEFI`, `Forth_OpenFirmware`
 
 Never put two operating systems in one port directory. A CPU family is not an OS. Firmware and bare-metal targets use their execution environment as the suffix (for example `Rust_UEFI`, `ASM_C64`).
 
@@ -43,9 +43,9 @@ The official `RUN/Windows`, `RUN/Linux`, `RUN/BSD` and `RUN/macOS` launchers are
 | VxWorks | Embedded/industrial | `Rust_VxWorks`, `C_VxWorks` | BSP/SDK and ABI-specific validation |
 | NuttX | Embedded/RTOS | `Rust_NuttX`, `C_NuttX` | MCU/board-specific port; no desktop terminal assumptions |
 | WASI | Modern portable runtime | `Rust_WASI`, `C_WASI` | WASI Preview 1/2/3 are distinct runtimes, not browser JavaScript |
-| MS-DOS / PC DOS / FreeDOS | Historical/current hobbyist | `ASM_DOS`, `C_DOS`, `BASIC_DOS` | 8086 real-mode ASM source present; build/emulator test pending |
+| MS-DOS / PC DOS / FreeDOS | Historical/current hobbyist | `ASM_DOS`, `C_DOS`, `BASIC_DOS` | 8086 real-mode ASM source present; NASM CI build configured; DOS runtime pending |
 | OS/2 Warp 4 / eComStation / ArcaOS | Historical/maintained niche | `C_OS2`, `CPP_OS2`, `ASM_OS2` | 32-bit x86 C console source present; Open Watcom build/runtime pending |
-| BeOS / Haiku | Historical/modern niche | `C_Haiku`, `CPP_Haiku` | Haiku has current toolchains; BeOS compatibility is separate |
+| CP/M 2.2 | Historical / retro-computing | `ASM_CPM`, `BASIC_CPM` | Z80 assembly and MBASIC-compatible source present; build/interpreter tests pending |\n| BeOS / Haiku | Historical/modern niche | `C_Haiku`, `CPP_Haiku` | Haiku has current toolchains; BeOS compatibility is separate |
 | RISC OS | Historical/maintained niche | `C_RISCOS`, `ASM_RISCOS` | ARM ABI and desktop/CLI backend required |
 | AmigaOS 3.x / 4.x | Historical/maintained niche | `C_AmigaOS3`, `C_AmigaOS4`, `ASM_AmigaOS` | 68k and PowerPC are separate targets |
 | AIX | Enterprise legacy | `C_AIX`, `CPP_AIX` | POWER ABI and toolchain required |
@@ -60,14 +60,14 @@ The official `RUN/Windows`, `RUN/Linux`, `RUN/BSD` and `RUN/macOS` launchers are
 
 | CPU / ISA | Historical execution target | Planned or present port | Notes |
 |---|---|---|---|
-| 8086 / 8088 | MS-DOS / PC DOS / FreeDOS | `ASM_DOS` | 16-bit real mode; source present, NASM build pending |
+| 8086 / 8088 | MS-DOS / PC DOS / FreeDOS | `ASM_DOS` | 16-bit real mode; source present, NASM CI build configured |
 | 80286 | DOS real mode / OS/2 1.x | `ASM_DOS`, future `C_OS2` profile | 286 is not required by the 8086 code; OS/2 32-bit port is not a 286 target |
 | 80386+ | Windows 95 DOS VM | `BASIC_Windows95` | 16-bit QBASIC interpreter hosted by Win95 DOS VM; Win95 itself needs 386-class hardware |
 | 6502 / 6510 | Commodore 64 | `ASM_C64` | Native PRG; smoke display only |
-| Z80 | CP/M, ZX Spectrum-class systems | future `ASM_CPM`, `BASIC_CPM` | Separate CP/M and Spectrum machine backends; do not treat as interchangeable |
+| Z80 | CP/M, ZX Spectrum-class systems | `ASM_CPM`, `BASIC_CPM` | CP/M Z80 assembly and BASIC source present; runtime pending. Spectrum is a separate machine backend.
 | 68000 | AmigaOS 3.x / Classic Mac OS | future `C_AmigaOS3`, `C_ClassicMacOS` | 68k ABI and SDK needed |
 | 6809 | OS-9 / FLEX / CoCo | future `ASM_OS9` | Specialist assembler and target console required |
-| 8080 / 8085 | CP/M | future `ASM_CPM` | 8080 instruction subset; separate from Z80 extensions |
+| 8080 / 8085 | CP/M | future `ASM_CPM_8080` | Separate 8080/8085 source required; current `ASM_CPM` is Z80-only |
 
 ## Legacy OS freeze policy
 
