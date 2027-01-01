@@ -5,7 +5,7 @@ This is the embedded C++ firmware port. Its first configured board profile is th
 ## Source layout
 
 - `RES/WORK/platformio.ini` — PlatformIO environment, board, framework, build flags and libraries.
-- `RES/WORK/src/main.cpp` — firmware lifecycle, frame indexing, display rendering, timing and button handling.
+- `RES/WORK/src/main.cpp` — firmware lifecycle, streamed frame lookup, bounded row rendering, timing, startup configuration and button handling.
 - `RES/WORK/src/frame_data.hpp` — animation strings embedded in program memory.
 - `RES/TEXT/3Df.txt`, `3Df2.txt` — editable source animation files.
 - `RUN/build.sh`, `RUN/flash.sh` — convenience wrappers for build and upload.
@@ -28,9 +28,9 @@ The configured environment is `sticks3`, uses `espressif32@6.12.0`, Arduino, and
 ## Runtime behavior
 
 - `setup()` initializes M5Unified, rotates the display, configures text rendering and indexes the main animation.
-- `indexFrames()` scans the selected text resource for the frame separator and stores each frame's offset and length.
-- `drawFrame()` copies the selected frame from program memory into a temporary character buffer and prints it.
-- `loop()` polls M5Unified buttons, switches between main/mini resources with Button A, stops with Button B, and advances frames every 100 ms.
+- `findFrame()` scans the Flash-resident text resource to locate one requested frame without retaining a 72-entry RAM index.
+- `drawFrame()` reads the selected frame directly from program memory and reuses a 64-byte row buffer.
+- `loop()` polls M5Unified buttons and serial commands; Button A confirms/starts, Button B maps to C/back, and frames advance every 100 ms.
 - Animation resources are compiled into program memory; no runtime network or filesystem access is used.
 
 ## Memory status — important
