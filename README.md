@@ -1,11 +1,13 @@
 # Cat 🐈
 
-A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in Rust.
+A tiny cross-platform rotating 3D-style ASCII cat. **Rust is the primary language and reference implementation**; platform-specific ports preserve the same animation format and behavior where Rust cannot target the machine directly.
 
 ## Documentation
 
 - [Architecture and data flow](PORTS/ARCHITECTURE.md)
 - [Platform port catalog](PORTS/README.md)
+- [Architecture and compiler target inventory](PORTS/ARCHITECTURES.md)
+- [BIOS, UEFI and firmware application roadmap](PORTS/FIRMWARE.md)
 - [CAT1 packed animation format](PORTS/FORMAT.md)
 - [Portable input model](PORTS/INPUT.md)
 - [1 KiB Cat-owned RAM contract](PORTS/MEMORY.md)
@@ -31,7 +33,8 @@ Cat/
 │   ├── C/                  # C99 port: RES/TEXT, RES/WORK, RES/LOGS, RUN
 │   ├── CPP/                # C++17 port: RES/TEXT, RES/WORK, RES/LOGS, RUN
 │   ├── ESP/                # ESP C++/JS ports with separate text resources
-│   ├── RUST/               # Rust architecture and ABI support guide
+│   ├── ARCHITECTURES.md    # compiler/ISA discovery inventory
+│   ├── FIRMWARE.md         # BIOS/UEFI/bootloader application backends
 │   ├── ARCHITECTURE.md     # shared port structure and data flow
 │   ├── LOGGING.md          # per-port latest.log convention
 │   └── HARDWARE.md         # RAM generations and storage compatibility map
@@ -151,7 +154,7 @@ The shared animation library lives in `RES/WORK/Core.rs` and is compiled as a `n
 
 The `no_std` CI matrix checks ARMv6-M, ARMv7-M, ARMv7E-M, ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64 target families. The terminal CI separately checks the Linux x32 ABI, Android ABIs and multiple non-x86 operating-system targets. Solaris and OpenBSD are known Rust targets but are not currently in the stable downloadable CI set; Tier 3 and targets without prebuilt rustup components require separate toolchains. These are compile checks; they do not prove physical-device runtime support.
 
-See [PORTS/RUST/README.md](PORTS/RUST/README.md) for architecture/ABI distinctions and support-level policy.
+See [PORTS/ARCHITECTURES.md](PORTS/ARCHITECTURES.md) for the expanded ISA/toolchain inventory and [PORTS/FIRMWARE.md](PORTS/FIRMWARE.md) for pre-OS application targets.
 
 ## Installing Rust
 
