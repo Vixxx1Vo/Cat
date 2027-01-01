@@ -22,7 +22,7 @@ Each port must specify CPU model, assembler syntax, memory map, video/input hard
 
 ## Implementation status
 
-No assembly source, linker script, memory map or executable target is currently included. Every ISA in the candidate list is exploratory; there is no universal assembler that accepts one source file for all of them.
+A NASM Linux x86-64 smoke source is present at `x86_64-linux/cat.asm`; other ISA-specific implementations remain planned. Every ISA in the candidate list is exploratory; there is no universal assembler that accepts one source file for all of them.
 
 A concrete port must identify the exact CPU model and instruction set (including extensions), assembler syntax, object format, ABI/calling convention, memory map, OS/firmware entry point, linker and emulator/hardware. Examples:
 - 6502: ca65 syntax and a specific machine memory map.
