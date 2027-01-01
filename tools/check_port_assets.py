@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 CANONICAL = ROOT / "RES" / "TEXT"
 PORTS = (
     "C",
+    "C_Linux",
+    "C_Windows",
     "CPP",
     "ASM",
     "BASIC",
