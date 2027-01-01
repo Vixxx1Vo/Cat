@@ -203,7 +203,6 @@ void loop() {
     if (now - lastFrame >= FRAME_MS) {
       lastFrame = now;
       drawFrame();
-      if (frameOffset == 0) frameOffset = 0;
     }
   }
 }
