@@ -86,7 +86,7 @@ impl MemorySnapshot {
 pub enum StorageTransport {
     Unknown, Floppy, Optical, Pata, Scsi, Sata, Sas, NvmePcie,
     UsbMassStorage, CompactFlash, SdMmc, Emmc, Ufs, Network, RamDisk,
-    VirtioBlock, XenBlock, FireWire,
+    VirtioBlock, XenBlock, FireWire, Loopback,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
