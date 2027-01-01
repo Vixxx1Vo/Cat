@@ -1,7 +1,7 @@
 #pragma once
 // Immutable text animation resources embedded in program memory.
-// main.cpp currently copies each complete frame into a 2048-byte RAM buffer;
-// this prototype therefore does not meet the shared 1 KiB Cat-owned RAM cap.
+// main.cpp reads this Flash-resident resource by frame and renders one bounded row.
+// The embedded 24 KiB profile is a separate ceiling and remains unmeasured.
 #include <Arduino.h>
 
 namespace cat_data {
