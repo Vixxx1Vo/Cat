@@ -9,7 +9,7 @@
 - `RES/WORK/src/main.c` — C99 player; animation data is not embedded in source.
 - `RES/WORK/CMakeLists.txt` — build definition.
 - `RUN/build.sh`, `RUN/run.sh` — build and launch wrappers.
-- `LOGS/CRUSH.log` — reserved per-port diagnostic log location; crash-log wiring will be completed after the log files are added.
+- `RES/LOGS/latest.log` — reserved per-port diagnostic log location; crash-log wiring will be completed after the log files are added.
 
 ## Build and run
 
