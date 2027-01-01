@@ -72,19 +72,19 @@ static int show_frame(FILE *f) {
     int got=0; clear_screen();
     while (fgets(line, sizeof line, f)) {
         size_t n=strlen(line);
-        while(n && (line[n-1]=='\\n' || line[n-1]=='\\r')) line[--n]='\\0';
+        while(n && (line[n-1]=='\n' || line[n-1]=='\r')) line[--n]='\0';
         if (strcmp(line, SEP)==0) return 1;
         got=1;
         if (row++ >= (rows>2 ? rows-2 : 1)) continue;
         if (n>cols) n=cols;
-        fwrite(line,1,n,stdout); putchar('\\n');
+        fwrite(line,1,n,stdout); putchar('\n');
     }
     return got ? 2 : 0;
 }
 static const char *choose_resource(void) {
     char c;
     for (;;) {
-        fputs("CAT / select animation\\n0 - Main\\n1 - Mini\\nQ - Quit\\n", stdout); fflush(stdout);
+        fputs("CAT / select animation\n0 - Main\n1 - Mini\nQ - Quit\n", stdout); fflush(stdout);
         c=(char)getchar();
         if(c=='0') return "RES/TEXT/3Df.txt";
         if(c=='1') return "RES/TEXT/3Df2.txt";
@@ -95,7 +95,7 @@ int main(void) {
     const char *path=choose_resource();
     if(!path) return 0;
     FILE *f=fopen(path,"r");
-    if(!f){fprintf(stderr,"CAT ERROR: cannot open %s\\n",path);return 2;}
+    if(!f){fprintf(stderr,"CAT ERROR: cannot open %s\n",path);return 2;}
 #ifndef _WIN32
     terminal_raw(1);
 #endif
