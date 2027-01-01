@@ -114,11 +114,19 @@ fn choose_mode() -> io::Result<CatMode> {
 fn main() -> io::Result<()> {
     install_crash_logging();
     let _run_marker = RunMarker;
-    let result = run();
-    if let Err(error) = &result {
-        append_crush_log(&format!("IO_ERROR: {error}"));
+    match run() {
+        Ok(()) => Ok(()),
+        Err(error) => {
+            append_crush_log(&format!("IO_ERROR: {error}"));
+            let columns = terminal::size().map(|(width, _)| width).unwrap_or(0);
+            if columns < 50 {
+                eprintln!("CAT ERROR: see CRUSH.log");
+            } else {
+                eprintln!("CAT ERROR: {error}");
+            }
+            Ok(())
+        }
     }
-    result
 }
 
 fn run() -> io::Result<()> {
