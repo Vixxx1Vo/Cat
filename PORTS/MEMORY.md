@@ -48,7 +48,7 @@ A constrained port should keep compressed resources in ROM/Flash, decode only th
 
 ## Adaptive hardware policy
 
-`RES/WORK/hardware.rs` supplies a no_std policy with an absolute 1024-byte Cat-owned budget ceiling. It uses reported available memory and pressure only to select smaller or larger bounded buffers; it does not allocate those buffers or reserve physical RAM. Unknown telemetry selects the 256-byte conservative plan. Whole-frame caching and prefetch are disabled in this first implementation. Platform adapters must keep OS/runtime memory separate and must not treat total installed RAM as memory guaranteed to this process.
+`RES/WORK/hardware.rs` supplies a no_std policy with an absolute 1024-byte Cat-owned budget ceiling. It uses reported available memory and pressure only to select smaller or larger bounded buffers; it does not allocate those buffers or reserve physical RAM. Unknown telemetry selects the 256-byte conservative plan. Whole-frame caching and prefetch are disabled in this first implementation. Platform adapters must keep OS/runtime memory separate and must not treat total installed RAM as memory guaranteed to this process. The hardware model also has a borrowed, allocation-free `MemoryInventory` for module capacity, technology, form factor, ECC and registered/buffered status. No desktop adapter currently reads SPD or publishes a physical DIMM inventory, so these fields remain UNKNOWN until a supported firmware/OS API is implemented.
 
 ## Required memory report
 
