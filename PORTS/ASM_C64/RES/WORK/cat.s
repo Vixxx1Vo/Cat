@@ -4,6 +4,15 @@
 
 .export _main
 
+.segment "BASIC"
+    .word basic_end
+    .word 10
+    .byte $9e
+    .byte "2061"
+    .byte 0
+basic_end:
+    .word 0
+
 .segment "CODE"
 .proc _main
     lda #147
