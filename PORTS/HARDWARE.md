@@ -14,7 +14,7 @@ This document separates hardware that a host system may expose from hardware tha
 
 - Early systems often used soldered chips, DIP packages or proprietary boards rather than user-swappable sticks.
 - Later module families include SIPP, SIMM, DIMM and SO-DIMM. A module form factor does not identify its DRAM generation by itself.
-- Cat must not claim to detect a physical stick, slot population, SPD data or timings unless a supported privileged OS/firmware API actually provides that information.
+- Cat must not claim to detect SPD timings, voltage, rank, live ECC state or slot population unless a supported OS/firmware API actually provides that information. The Linux adapter now reads SMBIOS/DMI Type 17 records when the firmware table is readable; this is firmware inventory, not direct SPD access.
 
 The compatibility model must be extensible and must not assume that one generation is directly interchangeable with another.
 
@@ -60,7 +60,9 @@ The resource layer should work through the host filesystem or a board-specific s
 
 Small and old disks are valid resource hosts: a disk capacity of 2 GB or less is not itself a reason to reject Cat. The application must avoid reading the entire disk or all animation assets into RAM; open the selected resource, validate it, stream bounded chunks/rows and handle short reads.
 
-Linux host probing identifies the current working directory's mounted block-device transport when sysfs exposes an unambiguous path, including ATA/SATA, IDE/PATA, SCSI/SAS, NVMe, USB, MMC, virtio and Xen. Overlay, network and synthetic filesystems are classified separately or left UNKNOWN. Capacity and rotational-media flags come from sysfs; latency and throughput are never fabricated. Other operating systems currently return UNKNOWN until native adapters are implemented.
+Linux host probing identifies the current working directory's mounted block-device transport when sysfs exposes an unambiguous path, including ATA/SATA, IDE/PATA, SCSI/SAS, NVMe, USB, MMC, virtio and Xen. Overlay, network and synthetic filesystems are classified separately or left UNKNOWN. Capacity, removable and rotational-media flags come from sysfs; latency and throughput are never fabricated. Other operating systems currently return UNKNOWN until native adapters are implemented.
+
+The host adapter also exposes a seek-based file reader. The CLI command `cat --check-cat1 PATH` validates an external CAT1 resource without loading the entire file: a 256-byte I/O cache, 288-byte frame-offset directory and 255-byte row scratch buffer are reused. It validates all 72 frame records and probes one decoded row per non-empty frame. This is a storage validation path, not yet external-file playback.
 
 Cat does not directly implement universal IDE/SCSI/SATA/SAS/NVMe/USB controllers. Enumeration, DMA, block I/O, filesystem drivers, boot support and power sequencing belong to firmware and the operating system. If the host cannot enumerate a disk, Cat cannot repair that hardware/firmware limitation.
 
