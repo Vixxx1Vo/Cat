@@ -64,7 +64,8 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | Rust target | Notes |
 |---|---|
 | `i686-unknown-linux-gnu` | 32-bit x86 |
-| `x86_64-unknown-linux-gnu` | 64-bit x86 |\n| `x86_64-unknown-linux-gnux32` | Linux x32 ABI: x86-64 instructions with 32-bit pointers; not a separate CPU ISA |
+| `x86_64-unknown-linux-gnu` | 64-bit x86 |
+| `x86_64-unknown-linux-gnux32` | Linux x32 ABI: x86-64 instructions with 32-bit pointers; not a separate CPU ISA |
 | `aarch64-unknown-linux-gnu` | ARM64 |
 | `armv7-unknown-linux-gnueabihf` | ARMv7-A hard-float |
 | `arm-unknown-linux-gnueabihf` | ARMv6 hard-float |
@@ -78,9 +79,22 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | `sparc64-unknown-linux-gnu` | SPARC 64 |
 | `x86_64-unknown-linux-musl` | x86_64 with musl |
 | `i686-unknown-linux-musl` | i686 with musl |
-| `aarch64-unknown-linux-musl` | ARM64 with musl |\n| `thumbv7neon-unknown-linux-gnueabihf` | ARMv7-A in Thumb-2 mode with NEON |\n| `armv7-linux-androideabi` | Android ARMv7 |\n| `aarch64-linux-android` | Android ARM64 |\n| `i686-linux-android` | Android x86 |\n| `x86_64-linux-android` | Android x86-64 |
+| `aarch64-unknown-linux-musl` | ARM64 with musl |
+| `thumbv7neon-unknown-linux-gnueabihf` | ARMv7-A in Thumb-2 mode with NEON |
+| `armv7-linux-androideabi` | Android ARMv7 |
+| `aarch64-linux-android` | Android ARM64 |
+| `i686-linux-android` | Android x86 |
+| `x86_64-linux-android` | Android x86-64 |
 
-### Other operating systems and portable runtimes\n\n| Rust target | Notes |\n|---|---|\n| `x86_64-unknown-illumos` | illumos x86-64 |\n| `x86_64-pc-solaris` | Solaris x86-64 |\n| `x86_64-unknown-openbsd` | OpenBSD x86-64 |\n\n### BSD family
+### Other operating systems and portable runtimes
+
+| Rust target | Notes |
+|---|---|
+| `x86_64-unknown-illumos` | illumos x86-64 |
+
+Solaris (`x86_64-pc-solaris`) and OpenBSD (`x86_64-unknown-openbsd`) are also Rust targets, but are not part of the current stable rustup CI matrix: Solaris does not have an official rustup target component, and OpenBSD is Tier 3.
+
+### BSD family
 
 | Rust target | Notes |
 |---|---|
