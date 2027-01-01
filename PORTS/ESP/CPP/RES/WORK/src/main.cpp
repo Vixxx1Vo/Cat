@@ -58,7 +58,7 @@ bool readNextFrame(const char* data, size_t offset, size_t& begin, size_t& lengt
     }
   }
   size_t end = total;
-  while (end > offset && (pgm_read_byte(data + end - 1) == '\\n' || pgm_read_byte(data + end - 1) == '\\r')) --end;
+  while (end > offset && (pgm_read_byte(data + end - 1) == '\n' || pgm_read_byte(data + end - 1) == '\r')) --end;
   begin = offset;
   length = end - offset;
   nextOffset = 0; // zero marks the end of the animation; next frame wraps to Flash offset 0.
