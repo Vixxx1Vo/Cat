@@ -77,7 +77,7 @@ Each port adapts input, output, timing, file access and diagnostics to its host.
 
 ## Diagnostics
 
-Native ports reserve `RES/LOGS/latest.log` inside each port folder. The placeholder file is present; crash hooks will be wired after the user supplies the desired log contents/format. ESP32-S3 currently stores its log in LittleFS `/CRUSH.log`; browser logging uses localStorage plus export. See [LOGGING.md](LOGGING.md).
+Native ports reserve `RES/LOGS/latest.log` inside each port folder. The directory is reserved with `.gitkeep`; the user will add `latest.log`. Crash hooks will be wired after the log format is supplied. ESP32-S3 currently stores its log in LittleFS `/CRUSH.log`; browser logging uses localStorage plus export. See [LOGGING.md](LOGGING.md).
 
 ## Memory model
 
