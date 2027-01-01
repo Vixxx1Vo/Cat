@@ -46,6 +46,10 @@ Keep canonical animation resources readable in the repository. Ports may generat
 
 A constrained port should keep compressed resources in ROM/Flash, decode only the current frame/line/scan segment, reuse one bounded scratch buffer, render directly where possible, and advance without allocation.
 
+## Adaptive hardware policy
+
+`RES/WORK/hardware.rs` supplies a no_std policy with an absolute 1024-byte Cat-owned budget ceiling. It uses reported available memory and pressure only to select smaller or larger bounded buffers; it does not allocate those buffers or reserve physical RAM. Unknown telemetry selects the 256-byte conservative plan. Whole-frame caching and prefetch are disabled in this first implementation. Platform adapters must keep OS/runtime memory separate and must not treat total installed RAM as memory guaranteed to this process.
+
 ## Required memory report
 
 Every port README must state target/board and toolchain version; static Cat RAM; maximum stack reserved/observed; scratch/input buffer sizes; heap allocation count and peak bytes; external OS/runtime/driver memory separately; measurement method; and whether the ceiling is proven, measured, estimated or unverified.
