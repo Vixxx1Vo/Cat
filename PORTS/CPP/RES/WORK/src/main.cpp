@@ -47,23 +47,23 @@ static unsigned termSize(bool columns){
  return columns?80u:24u;
 }
 static const char* chooseResource(){
- for(;;){std::cout<<"CAT / select animation\\n0 - Main\\n1 - Mini\\nQ - Quit\\n"<<std::flush;
+ for(;;){std::cout<<"CAT / select animation\n0 - Main\n1 - Mini\nQ - Quit\n"<<std::flush;
   char c=0;std::cin.get(c);if(c=='0')return "RES/TEXT/3Df.txt";if(c=='1')return "RES/TEXT/3Df2.txt";if(c=='q'||c=='Q')return nullptr;}
 }
 static bool drawFrame(std::ifstream& in){
  std::string line;unsigned row=0;const unsigned cols=termSize(true),rows=termSize(false);bool got=false;
- std::cout<<"\\x1b[H\\x1b[2J";
+ std::cout<<"\x1b[H\x1b[2J";
  while(std::getline(in,line)){
   if(line=="---FRAME---")return true;got=true;
   if(row++ >= (rows>2?rows-2:1))continue;
   if(line.size()>cols)line.resize(cols);
-  std::cout<<line<<'\\n';
+  std::cout<<line<<'\n';
  }
  return got;
 }
 int main(){
  const char*path=chooseResource();if(!path)return 0;
- std::ifstream in(path);if(!in){std::cerr<<"CAT ERROR: cannot open "<<path<<'\\n';return 2;}
+ std::ifstream in(path);if(!in){std::cerr<<"CAT ERROR: cannot open "<<path<<'\n';return 2;}
 #ifndef _WIN32
  terminalRaw(true);
 #endif
@@ -76,5 +76,5 @@ int main(){
 #ifndef _WIN32
  terminalRaw(false);
 #endif
- std::cout<<"\\x1b[H\\x1b[2JCAT stopped\\n";return 0;
+ std::cout<<"\x1b[H\x1b[2JCAT stopped\n";return 0;
 }
