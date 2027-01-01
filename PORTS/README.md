@@ -7,6 +7,7 @@ Every port is independently selectable. A user should be able to identify the la
 - [Architecture and data flow](ARCHITECTURE.md) — how source frames, packed resources, core and frontends fit together.
 - [CAT1 resource format](FORMAT.md) — binary layout, decoder contract and generator.
 - [Input model](INPUT.md) — logical controls and platform mappings.
+- [Hardware compatibility: RAM generations and storage](HARDWARE.md) — legacy to future memory classes, storage buses and host-driver boundaries.
 - [Memory contract](MEMORY.md) — 1024-byte core ceiling plus the ESP-specific 24 KiB and 1024 KB profiles and evidence requirements.
 
 ## Port families and current status
