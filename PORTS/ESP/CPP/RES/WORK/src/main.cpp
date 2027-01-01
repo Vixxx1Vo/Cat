@@ -50,7 +50,7 @@ void drawFrame() {
   buffer[copyLen] = '\0';
   M5.Display.fillScreen(TFT_BLACK);
   M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
-  M5.Display.setTextSize(miniMode ? 1 : 1);
+  M5.Display.setTextSize(0.5f);
   M5.Display.setTextFont(1);
   M5.Display.setCursor(0, 0);
   M5.Display.print(buffer);
