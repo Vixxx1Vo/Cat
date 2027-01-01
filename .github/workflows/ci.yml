@@ -95,10 +95,26 @@ jobs:
           $archive = Join-Path $env:RUNNER_TEMP "cat-source.tar.gz"
           Invoke-WebRequest -Uri "https://api.github.com/repos/$env:GITHUB_REPOSITORY/tarball/$env:GITHUB_SHA" -OutFile $archive
           tar.exe -xzf $archive --strip-components=1 -C $env:GITHUB_WORKSPACE
-      - name: Install Rust and target
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install target when a stable component is published
+        id: target
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          if output=$(rustup target add "$TARGET" 2>&1); then
+            printf '%s' "$output"
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            status=$?
+            printf '%s' "$output"
+            if printf '%s' "$output" | grep -Eq "does not support target|component .* unavailable for download|target .* not found"; then
+              echo "Stable rust-std component unavailable; recorded as DISCOVERED, not build-verified."
+              echo "available=false" >> "$GITHUB_OUTPUT"
+            else
+              exit "$status"
+            fi
+          fi
 
       - name: Check formatting
         if: matrix.target == 'x86_64-unknown-linux-gnu'
@@ -120,6 +136,7 @@ jobs:
         run: cargo test --lib
 
       - name: Compile for target
+        if: steps.target.outputs.available == 'true'
         working-directory: RES/WORK
         run: cargo check --release --target ${{ matrix.target }}
 
