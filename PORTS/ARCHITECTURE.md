@@ -42,10 +42,10 @@ PORTS/C/
 │   │   ├── 3Df.txt
 │   │   └── 3Df2.txt
 │   ├── WORK/
+│   │   ├── CMakeLists.txt
+│   │   └── src/main.c
 │   └── LOGS/
 │       └── latest.log
-│       ├── CMakeLists.txt
-│       └── src/main.c
 ├── RUN/
 │   ├── build.sh
 │   └── run.sh
