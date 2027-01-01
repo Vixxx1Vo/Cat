@@ -2,7 +2,7 @@
 
 A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in Rust.
 
-## Repository layout
+## Documentation\n\n- [Architecture and data flow](PORTS/ARCHITECTURE.md)\n- [Platform port catalog](PORTS/README.md)\n- [CAT1 packed animation format](PORTS/FORMAT.md)\n- [Portable input model](PORTS/INPUT.md)\n- [1 KiB Cat-owned RAM contract](PORTS/MEMORY.md)\n\n## Repository layout
 
 ```text
 Cat/
@@ -130,7 +130,7 @@ The target inventory covers ESP8266/ESP8285 and the ESP32 families, including cl
 
 ## Portable core and platform backends
 
-The shared animation engine lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes static main/mini animation resources and a zero-allocation frame iterator. The terminal application is a separate optional frontend enabled by the default `terminal` feature. Embedded, kernel, firmware and legacy-system frontends can depend on the core without enabling that feature.
+The shared animation library lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes the original text animation iterator and a CAT1 packed-resource decoder. The terminal application is a separate optional frontend enabled by the default `terminal` feature. The current desktop frontend still reads the text resources; CAT1 decoding is available in the core but is not yet wired into that frontend. Embedded, kernel, firmware and legacy-system frontends can reuse the core without enabling the terminal feature.
 
 The `no_std` CI matrix checks ARMv6-M, ARMv7-M, ARMv7E-M, ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64 target families. The terminal CI separately checks the Linux x32 ABI, Android ABIs and multiple non-x86 operating-system targets. Solaris and OpenBSD are known Rust targets but are not currently in the stable downloadable CI set; Tier 3 and targets without prebuilt rustup components require separate toolchains. These are compile checks; they do not prove physical-device runtime support.
 
@@ -231,3 +231,4 @@ Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 - [ESP C++ firmware (M5Stack StickS3 / ESP32-S3)](PORTS/ESP/CPP/README.md)
 - [JavaScript browser edition](PORTS/ESP/JS/README.md)
 - [ESP family and validation roadmap](PORTS/ESP/README.md)
+\n\n### Current implementation caveats\n\n- The ESP32-S3 C++ prototype currently uses text frames, a frame offset/length index and a 2048-byte render buffer. It is not within the 1 KiB Cat-owned RAM limit; see [its memory notes](PORTS/ESP/CPP/README.md).\n- No port is currently certified as `1KIB-VERIFIED`. The 1 KiB figure is a design ceiling until a port publishes measured or statically bounded evidence.\n- The experimental Rust target workflow is best-effort and does not establish application, linker or hardware support.\n
