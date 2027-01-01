@@ -45,7 +45,8 @@ The official `RUN/Windows`, `RUN/Linux`, `RUN/BSD` and `RUN/macOS` launchers are
 | WASI | Modern portable runtime | `Rust_WASI`, `C_WASI` | WASI Preview 1/2/3 are distinct runtimes, not browser JavaScript |
 | MS-DOS / PC DOS / FreeDOS | Historical/current hobbyist | `ASM_DOS`, `C_DOS`, `BASIC_DOS` | 8086 real-mode ASM source present; NASM CI build configured; DOS runtime pending |
 | OS/2 Warp 4 / eComStation / ArcaOS | Historical/maintained niche | `C_OS2`, `CPP_OS2`, `ASM_OS2` | 32-bit x86 C console source present; Open Watcom build/runtime pending |
-| CP/M 2.2 | Historical / retro-computing | `ASM_CPM`, `BASIC_CPM` | Z80 assembly and MBASIC-compatible source present; build/interpreter tests pending |\n| BeOS / Haiku | Historical/modern niche | `C_Haiku`, `CPP_Haiku` | Haiku has current toolchains; BeOS compatibility is separate |
+| CP/M 2.2 | Historical / retro-computing | `ASM_CPM`, `BASIC_CPM` | Z80 assembly and MBASIC-compatible source present; build/interpreter tests pending |
+| BeOS / Haiku | Historical/modern niche | `C_Haiku`, `CPP_Haiku` | Haiku has current toolchains; BeOS compatibility is separate |
 | RISC OS | Historical/maintained niche | `C_RISCOS`, `ASM_RISCOS` | ARM ABI and desktop/CLI backend required |
 | AmigaOS 3.x / 4.x | Historical/maintained niche | `C_AmigaOS3`, `C_AmigaOS4`, `ASM_AmigaOS` | 68k and PowerPC are separate targets |
 | AIX | Enterprise legacy | `C_AIX`, `CPP_AIX` | POWER ABI and toolchain required |
