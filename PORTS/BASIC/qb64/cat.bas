@@ -8,6 +8,9 @@ END IF
 OPEN ".cat-running" FOR OUTPUT AS #2
 PRINT #2, "running"
 CLOSE #2
+OPEN "CRUSH.log" FOR APPEND AS #1
+PRINT #1, "QB64-PE session started"
+CLOSE #1
 PRINT "CAT BASIC / QB64-PE"
 PRINT "0 - Main    1 - Mini    Q - Quit"
 INPUT "Choice"; choice
@@ -22,9 +25,6 @@ ELSE
  PRINT "( o.o )"
  PRINT " > ^ <"
 END IF
-OPEN "CRUSH.log" FOR APPEND AS #1
-PRINT #1, "QB64-PE port started"
-CLOSE #1
 KILL ".cat-running"
 PRINT "Press any key to exit."
 SLEEP
