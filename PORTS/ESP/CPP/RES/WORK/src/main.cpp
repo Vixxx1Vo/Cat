@@ -14,7 +14,7 @@ enum class Stage : uint8_t { MODE, RAM, READY, RUNNING, EXIT };
 Stage stage = Stage::MODE;
 uint8_t modeChoice = 0; // 0 Main, 1 Mini
 uint8_t ramChoice = 1;  // 0 = 1024 KB ceiling, 1 = 24 KB ceiling
-size_t frameIndex = 0;
+size_t frameOffset = 0;
 uint32_t lastFrame = 0;
 bool fsReady = false;
 char rowBuffer[64];
@@ -34,8 +34,7 @@ void startupCrashCheck() {
   if (!fsReady) return;
   if (LittleFS.exists("/CAT.RUN")) {
     appendLog("Previous session ended unexpectedly.");
-    String reason = ESP.getResetReason();
-    appendLog(reason.c_str());
+    appendLog("Reset detected; inspect the platform reset-reason diagnostics.");
     LittleFS.remove("/CAT.RUN");
   }
   File marker = LittleFS.open("/CAT.RUN", "w");
@@ -43,22 +42,27 @@ void startupCrashCheck() {
   appendLog("Session started.");
 }
 
-bool findFrame(const char* data, size_t wanted, size_t& begin, size_t& length) {
+bool readNextFrame(const char* data, size_t offset, size_t& begin, size_t& length, size_t& nextOffset) {
   const size_t total = strlen_P(data);
-  size_t start = 0, found = 0;
-  for (size_t i = 0; i + SEP_LEN <= total; ++i) {
+  if (offset >= total) return false;
+  for (size_t i = offset; i + SEP_LEN <= total; ++i) {
     bool match = true;
     for (size_t j = 0; j < SEP_LEN; ++j) {
       if ((char)pgm_read_byte(data + i + j) != SEP[j]) { match = false; break; }
     }
-    if (!match) continue;
-    if (found == wanted) { begin = start; length = i - start; return true; }
-    ++found; i += SEP_LEN - 1; start = i + 1;
+    if (match) {
+      begin = offset;
+      length = i - offset;
+      nextOffset = i + SEP_LEN;
+      return true;
+    }
   }
   size_t end = total;
-  while (end > start && (pgm_read_byte(data + end - 1) == '\n' || pgm_read_byte(data + end - 1) == '\r')) --end;
-  if (found == wanted && end >= start) { begin = start; length = end - start; return true; }
-  return false;
+  while (end > offset && (pgm_read_byte(data + end - 1) == '\\n' || pgm_read_byte(data + end - 1) == '\\r')) --end;
+  begin = offset;
+  length = end - offset;
+  nextOffset = 0; // zero marks the end of the animation; next frame wraps to Flash offset 0.
+  return length > 0;
 }
 
 void footer() {
@@ -123,8 +127,8 @@ void handleCommand(char c) {
 
 void drawFrame() {
   const char* activeData = modeChoice ? cat_data::MINI_FRAMES : cat_data::MAIN_FRAMES;
-  size_t begin = 0, length = 0;
-  if (!findFrame(activeData, frameIndex, begin, length)) {
+  size_t begin = 0, length = 0, nextOffset = 0;
+  if (!readNextFrame(activeData, frameOffset, begin, length, nextOffset)) {
     appendLog("ERR_FRAME_INDEX: unable to locate requested animation frame");
     M5.Display.fillScreen(TFT_BLACK);
     M5.Display.setCursor(0, 0);
@@ -156,11 +160,12 @@ void drawFrame() {
     M5.Display.setCursor(0, y); M5.Display.print(rowBuffer);
   }
   footer();
+  frameOffset = nextOffset;
 }
 
 void startPlayback() {
   stage = Stage::RUNNING;
-  frameIndex = 0;
+  frameOffset = 0;
   lastFrame = millis();
   M5.Display.fillScreen(TFT_BLACK);
 }
@@ -198,7 +203,7 @@ void loop() {
     if (now - lastFrame >= FRAME_MS) {
       lastFrame = now;
       drawFrame();
-      frameIndex = (frameIndex + 1) % 72;
+      if (frameOffset == 0) frameOffset = 0;
     }
   }
 }
