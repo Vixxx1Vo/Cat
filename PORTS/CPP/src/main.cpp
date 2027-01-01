@@ -46,7 +46,7 @@ static unsigned termSize(bool columns) {
 }
 int main(int argc,char**argv){
  const char*path=argc>1?argv[1]:"RES/TEXT/3Df.txt"; std::ifstream in(path); std::string line; bool quit=false;
- if(!in){logError("cannot open animation resource");std::cerr<<"CAT: resource error\n";return 2;}
+ if(!in){logError("cannot open animation resource");if(termSize(true)<50)std::cerr<<"CAT ERROR: see CRUSH.log\n";else std::cerr<<"CAT ERROR: cannot open animation resource: "<<path<<'\n';return 2;}
  {std::ifstream m(".cat-running");if(m)logError("previous run ended unexpectedly");}
  {std::ofstream m(".cat-running");m<<"running\n";}
  logError("session started");
