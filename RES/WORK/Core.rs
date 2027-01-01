@@ -36,6 +36,11 @@ impl Animation {
         self.frames().count()
     }
 
+    /// Returns a frame by index without allocating or copying the animation.
+    pub fn frame_at(&self, index: usize) -> Option<&'static str> {
+        self.frames().nth(index)
+    }
+
     pub fn is_valid(&self) -> bool {
         self.frame_count() == EXPECTED_FRAME_COUNT
     }
