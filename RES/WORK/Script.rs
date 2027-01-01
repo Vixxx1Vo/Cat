@@ -114,6 +114,14 @@ fn choose_mode() -> io::Result<CatMode> {
 fn main() -> io::Result<()> {
     install_crash_logging();
     let _run_marker = RunMarker;
+    let result = run();
+    if let Err(error) = &result {
+        append_crush_log(&format!("IO_ERROR: {error}"));
+    }
+    result
+}
+
+fn run() -> io::Result<()> {
     let mode = choose_mode()?;
     if matches!(mode, CatMode::Quit) {
         return Ok(());
@@ -162,17 +170,22 @@ fn main() -> io::Result<()> {
             .map(|line| line.chars().take(columns as usize).collect::<String>())
             .collect::<Vec<_>>()
             .join("\n");
+        let visible_height = clipped.lines().count() as u16;
         queue!(stdout, MoveTo(0, 0), Clear(ClearType::All), Print(clipped))?;
-        let height = frame.lines().count() as u16;
-        queue!(
-            stdout,
-            MoveTo(0, height + 1),
-            Print(match mode {
+        let status = if columns < 50 {
+            match mode {
+                CatMode::Main => "MAIN Q:quit",
+                CatMode::Mini => "MINI Q:quit",
+                CatMode::Quit => unreachable!(),
+            }
+        } else {
+            match mode {
                 CatMode::Main => "Main cat  |  10 FPS  |  Q / Esc: quit",
                 CatMode::Mini => "Mini cat  |  10 FPS  |  Q / Esc: quit",
                 CatMode::Quit => unreachable!(),
-            })
-        )?;
+            }
+        };
+        queue!(stdout, MoveTo(0, visible_height + 1), Print(status))?;
         stdout.flush()?;
 
         frame_index = (frame_index + 1) % frame_count;
