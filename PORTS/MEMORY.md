@@ -1,5 +1,7 @@
 # Cat 1 KiB RAM contract
 
+For the memory-generation and storage-interface inventory, see [HARDWARE.md](HARDWARE.md). This file defines RAM budgets; it does not claim that Cat controls the physical memory or storage controller.
+
 ## Hard limit
 
 Maximum Cat-owned runtime RAM: **1024 bytes**. ROM, Flash, disk, cartridge and downloadable package size are unrestricted.
