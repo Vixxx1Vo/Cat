@@ -49,3 +49,10 @@ A future implementation must include a real source file, reproducible build comm
 ## Source status
 
 A C99 reference implementation is planned for `src/main.c`; this file is not present yet. Do not treat this documentation update as a completed port. A real implementation must stream the canonical text/CAT1 resource, provide bounded buffers, and implement best-effort `CRUSH.log` diagnostics. Build and runtime verification must be recorded separately.
+
+
+## Build and run
+
+From the repository root: `cmake -S PORTS/C -B build/cat-c`, then `cmake --build build/cat-c`, then `./build/cat-c/cat-c`.
+
+The default resource is `RES/TEXT/3Df.txt` (Main). Pass `RES/TEXT/3Df2.txt` as the first argument to play Mini. Press Q or Esc to stop. The renderer clips output to detected terminal dimensions, including 10×20 terminals.
