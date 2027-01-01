@@ -1,0 +1,51 @@
+name: Experimental Rust target sweep
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 4 * * 0"
+
+jobs:
+  experimental-core:
+    name: experimental no_std / ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          # Legacy ARM profiles.
+          - armv4t-none-eabi
+          - armv5te-none-eabi
+          - armv6-none-eabi
+          - thumbv4t-none-eabi
+          - thumbv5te-none-eabi
+          - thumbv6-none-eabi
+          - armebv7r-none-eabi
+          # Big-endian / less common architectures.
+          - aarch64_be-unknown-none-softfloat
+          - riscv64im-unknown-none-elf
+          - sparc-unknown-none-elf
+          # WebAssembly and GPU backends.
+          - wasm32-none-component
+          - wasm64-unknown-unknown
+          - amdgcn-amd-amdhsa
+          # ESP Xtensa targets; availability depends on upstream LLVM/toolchain support.
+          - xtensa-esp32-none-elf
+          - xtensa-esp32s2-none-elf
+          - xtensa-esp32s3-none-elf
+          # OS/firmware targets without a standard rustup component.
+          - i686-unknown-uefi
+          - x86_64-unknown-uefi
+          - x86_64-unknown-openbsd
+          - x86_64-pc-solaris
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install nightly with rust-src
+        uses: dtolnay/rust-toolchain@nightly
+        with:
+          components: rust-src
+      - name: Probe target using build-std
+        working-directory: RES/WORK
+        run: cargo +nightly check -Z build-std=core --lib --no-default-features --target ${{ matrix.target }}
