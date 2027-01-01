@@ -140,7 +140,7 @@ jobs:
 
 
   os-specific-c-ports:
-    name: C99 / ${{ matrix.port }} on ${{ matrix.os }}
+    name: Native port / ${{ matrix.port }} on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
@@ -148,11 +148,13 @@ jobs:
         include:
           - { os: ubuntu-latest, port: C_Linux, build: "sh PORTS/C_Linux/RUN/build.sh" }
           - { os: windows-latest, port: C_Windows, build: "powershell -NoProfile -ExecutionPolicy Bypass -File PORTS/C_Windows/RUN/build.ps1" }
+          - { os: ubuntu-latest, port: CPP_Linux, build: "sh PORTS/CPP_Linux/RUN/build.sh" }
+          - { os: windows-latest, port: CPP_Windows, build: "powershell -NoProfile -ExecutionPolicy Bypass -File PORTS/CPP_Windows/RUN/build.ps1" }
     steps:
       - uses: actions/checkout@v4
       - name: Verify standalone animation assets
         run: python tools/check_port_assets.py
-      - name: Build OS-specific C99 port
+      - name: Build OS-specific native language port
         shell: bash
         run: ${{ matrix.build }}
 
