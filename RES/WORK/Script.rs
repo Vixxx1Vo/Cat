@@ -17,9 +17,34 @@ use std::{
     io::{self, Write},
     thread,
     time::{Duration, Instant},
+    fs::{self, OpenOptions},
 };
 
 /// 100 ms per frame gives the current 10 FPS playback rate.
+const RUN_MARKER: &str = ".cat-running";
+
+fn append_crush_log(message: &str) {
+    if let Ok(mut file) = OpenOptions::new().create(true).append(true).open("CRUSH.log") {
+        let _ = writeln!(file, "{message}");
+    }
+}
+
+fn install_crash_logging() {
+    if std::path::Path::new(RUN_MARKER).exists() {
+        append_crush_log("Previous Cat session ended unexpectedly.");
+    }
+    let _ = fs::write(RUN_MARKER, b"running\n");
+    std::panic::set_hook(Box::new(|info| {
+        append_crush_log(&format!("PANIC: {info}"));
+    }));
+}
+
+struct RunMarker;
+impl Drop for RunMarker {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(RUN_MARKER);
+    }
+}
 const FRAME_DELAY: Duration = Duration::from_millis(100);
 
 /// Restores raw mode and terminal presentation when the scope exits.
@@ -82,6 +107,8 @@ fn choose_mode() -> io::Result<CatMode> {
 
 /// Runs the terminal frontend: choose resource, validate, draw and poll keys.
 fn main() -> io::Result<()> {
+    install_crash_logging();
+    let _run_marker = RunMarker;
     let mode = choose_mode()?;
     if matches!(mode, CatMode::Quit) {
         return Ok(());
@@ -94,7 +121,13 @@ fn main() -> io::Result<()> {
     let frame_count = animation.frame_count();
 
     if !animation.is_valid() {
-        eprintln!("Expected 72 frames, found {frame_count}.");
+        append_crush_log(&format!("ERR_FRAME_COUNT: expected 72, found {frame_count}"));
+        let columns = terminal::size().map(|(w, _)| w).unwrap_or(0);
+        if columns < 50 {
+            eprintln!("ERR_FRAME_COUNT: invalid animation");
+        } else {
+            eprintln!("ERR_FRAME_COUNT: expected 72 frames, found {frame_count}. Check RES/TEXT resources.");
+        }
         return Ok(());
     }
 
@@ -114,7 +147,11 @@ fn main() -> io::Result<()> {
         }
 
         let frame = animation.frame_at(frame_index).expect("frame index is in range");
-        queue!(stdout, MoveTo(0, 0), Clear(ClearType::All), Print(frame))?;
+        let (columns, rows) = terminal::size().unwrap_or((80, 24));
+        let clipped = frame.lines().take(rows.saturating_sub(2) as usize)
+            .map(|line| line.chars().take(columns as usize).collect::<String>())
+            .collect::<Vec<_>>().join("\n");
+        queue!(stdout, MoveTo(0, 0), Clear(ClearType::All), Print(clipped))?;
         let height = frame.lines().count() as u16;
         queue!(
             stdout,
