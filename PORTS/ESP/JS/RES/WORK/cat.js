@@ -9,26 +9,30 @@ const exportButton = document.querySelector("#export-log");
 let stopped = false;
 let timer = null;
 
+function storageGet(key) {
+  try { return localStorage.getItem(key); } catch (_) { return null; }
+}
+function storageSet(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch (_) { return false; }
+}
+function storageRemove(key) {
+  try { localStorage.removeItem(key); } catch (_) {}
+}
 function log(message) {
-  try {
-    const old = localStorage.getItem(LOG_KEY) || "";
-    const next = (old + new Date().toISOString() + " " + message + "\n").slice(-16384);
-    localStorage.setItem(LOG_KEY, next);
-  } catch (_) {
-    // Private mode or storage restrictions: diagnostics remain visible in console only.
-    console.error("CRUSH.log storage unavailable:", message);
-  }
+  const old = storageGet(LOG_KEY) || "";
+  const next = (old + new Date().toISOString() + " " + message + "\n").slice(-16384);
+  if (!storageSet(LOG_KEY, next)) console.error("CRUSH.log storage unavailable:", message);
 }
 function exportLog() {
-  const blob = new Blob([localStorage.getItem(LOG_KEY) || ""], { type: "text/plain" });
+  const blob = new Blob([storageGet(LOG_KEY) || ""], { type: "text/plain" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url; a.download = "CRUSH.log"; a.click();
   URL.revokeObjectURL(url);
 }
 if (exportButton) exportButton.addEventListener("click", exportLog);
-if (localStorage.getItem(RUN_KEY) === "1") log("Previous browser session ended unexpectedly.");
-localStorage.setItem(RUN_KEY, "1");
+if (storageGet(RUN_KEY) === "1") log("Previous browser session ended unexpectedly.");
+storageSet(RUN_KEY, "1");
 log("Browser session started.");
 addEventListener("error", event => log("ERROR: " + (event.message || "unknown browser error")));
 addEventListener("unhandledrejection", event => log("PROMISE: " + String(event.reason)));
@@ -43,7 +47,7 @@ async function load(path) {
 function stop() {
   stopped = true;
   if (timer !== null) clearInterval(timer);
-  localStorage.removeItem(RUN_KEY);
+  storageRemove(RUN_KEY);
   screen.textContent = "CAT stopped";
 }
 try {
