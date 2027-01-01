@@ -1,33 +1,63 @@
-# Cat — C++ ESP port 🐈
+# Cat — C++ ESP32-S3 firmware
 
-Embedded C++ edition of Cat for Espressif boards. The first target is **M5Stack StickS3 (ESP32-S3)**, using the M5Unified display/button abstraction.
+This is the embedded C++ firmware port. Its first configured board profile is the M5Stack StickS3 (ESP32-S3, Xtensa LX7). It is a standalone Arduino/PlatformIO application; it does not require Bruce Firmware and does not modify the Rust desktop application.
 
-## Layout
+## Source layout
 
-- `RES/TEXT/` — original 72-frame main and mini animations.
-- `RES/WORK/` — PlatformIO project source and configuration.
-- `RUN/` — build/upload helpers.
+- `RES/WORK/platformio.ini` — PlatformIO environment, board, framework, build flags and libraries.
+- `RES/WORK/src/main.cpp` — firmware lifecycle, frame indexing, display rendering, timing and button handling.
+- `RES/WORK/src/frame_data.hpp` — animation strings embedded in program memory.
+- `RES/TEXT/3Df.txt`, `3Df2.txt` — editable source animation files.
+- `RUN/build.sh`, `RUN/flash.sh` — convenience wrappers for build and upload.
 
-## Build and flash
+## Toolchain and build
 
-Install PlatformIO Core, connect the board, then run:
+Install PlatformIO Core from https://platformio.org/install/ and a USB serial driver if the host OS requires one. PlatformIO downloads the Espressif32 platform, Arduino framework and declared libraries from the project configuration.
+
+From the repository root:
 
 ```sh
-cd RES/WORK
+cd PORTS/ESP/CPP/RES/WORK
 pio run -e sticks3
 pio run -e sticks3 -t upload
 pio device monitor -b 115200
 ```
 
-Button A switches between main and mini animation. Button B stops playback. Animation data is compiled into flash (PROGMEM); no network or filesystem is required.
+The configured environment is `sticks3`, uses `espressif32@6.12.0`, Arduino, and the `esp32-s3-devkitc-1` PlatformIO board definition. The source includes M5Unified. The board definition and M5Unified configuration must be checked against the exact StickS3 hardware revision before flashing.
 
-## Status
+## Runtime behavior
 
-The first implementation targets StickS3 only. Other ESP families in the parent ESP inventory are not claimed as supported until a matching board profile and build/runtime test exist. Display orientation, font fit, and physical button mapping must be validated on the actual StickS3.
+- `setup()` initializes M5Unified, rotates the display, configures text rendering and indexes the main animation.
+- `indexFrames()` scans the selected text resource for the frame separator and stores each frame's offset and length.
+- `drawFrame()` copies the selected frame from program memory into a temporary character buffer and prints it.
+- `loop()` polls M5Unified buttons, switches between main/mini resources with Button A, stops with Button B, and advances frames every 100 ms.
+- Animation resources are compiled into program memory; no runtime network or filesystem access is used.
 
+## Memory status — important
 
-## Toolchain and RAM accounting
+**1 KiB Cat-owned RAM status: NOT COMPLIANT / UNMEASURED.** The current implementation is a functional prototype, not the constrained-memory implementation.
 
-Install PlatformIO Core from https://platformio.org/install/ and the ESP32 platform/board package required by the selected environment. ESP32-S3 uses Xtensa; do not assume the RISC-V ESP32-C/H/P families use the same compiler target. Follow the exact board profile's ESP-IDF/Arduino compatibility.
+The source currently declares:
+- `frameOffsets[72]` and `frameLengths[72]` as arrays of `size_t` (typically 576 bytes combined on a 32-bit ESP32-S3);
+- a static `buffer[2048]` in `drawFrame()`;
+- additional counters, flags and framework/display state.
 
-The embedded Cat path must keep mutable Cat-owned RAM at or below 1024 bytes: animation data belongs in Flash, render incrementally, and use fixed buffers. M5Unified, Arduino/ESP-IDF, FreeRTOS and display-driver memory is reported separately. Current 1 KiB status: UNMEASURED until linker-map and stack measurements are recorded. See ../../MEMORY.md.
+The two arrays plus the 2048-byte render buffer alone exceed the 1024-byte Cat-owned RAM ceiling. M5Unified, Arduino, ESP-IDF/FreeRTOS and display-driver allocations are additional external runtime costs and must be reported separately.
+
+Do not describe this firmware as 1 KiB compliant. A future constrained implementation should use CAT1 resources, stream/decode one row at a time, remove the per-frame offset tables where possible, and publish a linker-map plus stack-usage ledger. See [the shared memory contract](../../../MEMORY.md).
+
+## Controls
+
+- Button A: switch between main and mini animation.
+- Button B: stop playback.
+- The actual board button mapping must be checked on the physical StickS3.
+
+## Verification status
+
+- Source and PlatformIO environment are present.
+- The configured target is ESP32-S3 / Xtensa.
+- Physical board validation, display fit, button behavior and measured RAM use must be recorded separately.
+- No other ESP SoC is claimed as supported by this environment.
+- This is not a Bruce-integrated build.
+
+See [the ESP family inventory](../../README.md), [CAT1 format](../../../FORMAT.md), and [input model](../../../INPUT.md).
