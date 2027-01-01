@@ -1,48 +1,48 @@
 #![no_std]
 
-//! Portable animation data and allocation-free row decoding.
+//! Portable animation data and allocation-free row decoding.\n//!\n//! This module has no operating-system or terminal dependency. The text\n//! representation supports the existing desktop frontend; `PackedAnimation`\n//! exposes the CAT1 representation for bounded embedded decoders.
 
 pub const FRAME_SEPARATOR: &str = "\n---FRAME---\n";
 pub const EXPECTED_FRAME_COUNT: usize = 72;
 pub const CAT1_GLYPHS: &[u8; 8] = b" ^@#~ow|";
 
-pub struct Animation {
+/// Borrowed view of the canonical, human-readable animation text.\n///\n/// Frames are separated by [`FRAME_SEPARATOR`]; the source is embedded in\n/// the binary with `include_str!`, so iterating frames does not allocate.\npub struct Animation {
     data: &'static str,
 }
 
 impl Animation {
-    pub const fn new(data: &'static str) -> Self {
+    /// Creates an animation view over a compile-time/static text resource.\n    pub const fn new(data: &'static str) -> Self {
         Self { data }
     }
 
-    pub const fn main_cat() -> Self {
+    /// Returns the main animation resource embedded from `3Df.txt`.\n    pub const fn main_cat() -> Self {
         Self::new(include_str!("../TEXT/3Df.txt"))
     }
 
-    pub const fn mini_cat() -> Self {
+    /// Returns the compact animation resource embedded from `3Df2.txt`.\n    pub const fn mini_cat() -> Self {
         Self::new(include_str!("../TEXT/3Df2.txt"))
     }
 
-    pub fn frames(&self) -> FrameIter<'static> {
+    /// Iterates over all frames without copying their text.\n    pub fn frames(&self) -> FrameIter<'static> {
         FrameIter {
             inner: self.data.trim_end_matches('\n').split(FRAME_SEPARATOR),
         }
     }
 
-    pub fn frame_count(&self) -> usize {
+    /// Counts frames by consuming a temporary iterator.\n    /// Returns the header frame count, or zero when the header is invalid.\n    pub fn frame_count(&self) -> usize {
         self.frames().count()
     }
 
-    pub fn frame_at(&self, index: usize) -> Option<&'static str> {
+    /// Returns the zero-based frame as a borrowed string slice.\n    pub fn frame_at(&self, index: usize) -> Option<&'static str> {
         self.frames().nth(index)
     }
 
-    pub fn is_valid(&self) -> bool {
+    /// Checks whether this resource contains the expected 72 frames.\n    /// Validates the CAT1 header and verifies that the final frame is reachable.\n    pub fn is_valid(&self) -> bool {
         self.frame_count() == EXPECTED_FRAME_COUNT
     }
 }
 
-pub struct FrameIter<'a> {
+/// Zero-copy iterator over text frames.\npub struct FrameIter<'a> {
     inner: core::str::Split<'a, &'static str>,
 }
 
@@ -58,7 +58,7 @@ impl<'a> Iterator for FrameIter<'a> {
     }
 }
 
-/// Immutable CAT1 data in ROM/Flash. The decoder never allocates.
+/// Immutable CAT1 data in ROM/Flash. The decoder never allocates.\n///\n/// `frame_at` scans the self-delimiting stream to locate the requested frame;\n/// `PackedFrame::decode_row` expands only one row into caller-owned storage.
 pub struct PackedAnimation {
     data: &'static [u8],
 }
@@ -91,7 +91,7 @@ impl PackedAnimation {
             && self.frame_at(EXPECTED_FRAME_COUNT - 1).is_some()
     }
 
-    pub fn frame_at(&self, index: usize) -> Option<PackedFrame<'_>> {
+    /// Locates a frame and returns a borrowed view into the packed resource.\n    /// No frame data is copied or allocated.\n    pub fn frame_at(&self, index: usize) -> Option<PackedFrame<'_>> {
         if self.frame_count() == 0 || index >= self.frame_count() {
             return None;
         }
@@ -134,18 +134,18 @@ impl PackedAnimation {
     }
 }
 
-/// A frame view. Expand one row into caller-owned storage and reuse that buffer.
+/// A borrowed frame view. Expand one row into caller-owned storage and reuse it.
 pub struct PackedFrame<'a> {
     data: &'a [u8],
     height: u8,
 }
 
 impl PackedFrame<'_> {
-    pub const fn height(&self) -> usize {
+    /// Returns the number of rows in this frame.\n    pub const fn height(&self) -> usize {
         self.height as usize
     }
 
-    pub fn decode_row(&self, row_index: usize, output: &mut [u8]) -> Option<usize> {
+    /// Decodes one row and returns its visible byte width.\n    /// Returns `None` for an invalid row, malformed run or undersized buffer.\n    pub fn decode_row(&self, row_index: usize, output: &mut [u8]) -> Option<usize> {
         if row_index >= self.height() {
             return None;
         }
