@@ -98,9 +98,9 @@ The upstream Rust platform table is a moving target list, not a promise that Cat
 ### Additional desktop/server OS and ABI targets
 - Windows: `aarch64-pc-windows-gnullvm`, `x86_64-pc-windows-gnullvm`, `i686-pc-windows-gnullvm`, and `arm64ec-pc-windows-msvc` (Arm64EC is a distinct Windows ABI, not a synonym for ordinary AArch64).
 - Linux: `i586-unknown-linux-gnu`, `i586-unknown-linux-musl`, `loongarch64-unknown-linux-musl`, `powerpc64-unknown-linux-musl`, `powerpc64le-unknown-linux-musl`, and `riscv64a23-unknown-linux-gnu` (the latter requires newer kernel/glibc baselines than generic RV64GC).
-- BSD: `i686-unknown-freebsd` and `aarch64-unknown-freebsd` are Tier 2; `aarch64-unknown-netbsd`, `aarch64-unknown-openbsd`, `armv6-unknown-freebsd`, `armv7-unknown-freebsd`, `armv6-unknown-netbsd-eabihf`, and `armv7-unknown-netbsd-eabihf` are Tier 3 candidates and need explicit toolchain/runtime validation.
+- BSD: `i686-unknown-freebsd` and `aarch64-unknown-freebsd` are Tier 2; NetBSD also has `i686-unknown-netbsd`, `i586-unknown-netbsd` and `x86_64-unknown-netbsd`; OpenBSD's `aarch64`, `i686`, `powerpc64`, `riscv64gc`, `sparc64` and `x86_64` targets are Tier 3 and require custom toolchains/sysroots.
 - Solaris/illumos: `x86_64-pc-solaris`, `sparcv9-sun-solaris`, `x86_64-unknown-illumos`, and the Tier 3 `aarch64-unknown-illumos`.
-- Other OS families: `x86_64-unknown-redox`, `aarch64-unknown-redox`, `x86_64-unknown-fuchsia`, `aarch64-unknown-fuchsia`, `aarch64-unknown-qnx`, `aarch64-unknown-nto-qnx710`, `aarch64-wrs-vxworks`, `aarch64-unknown-nuttx`, and `armv7a-nuttx-eabihf`.
+- Other OS families: OpenHarmony (`aarch64-unknown-linux-ohos`, `armv7-unknown-linux-ohos`, `x86_64-unknown-linux-ohos`, `loongarch64-unknown-linux-ohos`), Redox (`x86_64-unknown-redox`, `aarch64-unknown-redox`), Fuchsia (`x86_64-unknown-fuchsia`, `aarch64-unknown-fuchsia`), QNX (`aarch64-unknown-qnx`, `aarch64-unknown-nto-qnx710`), VxWorks (`aarch64-wrs-vxworks`), and NuttX (`aarch64-unknown-nuttx`, `armv7a-nuttx-eabihf`).
 
 ### Additional firmware and freestanding targets
 - Rust UEFI targets: `i686-unknown-uefi`, `x86_64-unknown-uefi`, `aarch64-unknown-uefi`. These produce UEFI-oriented PE/COFF output. A first `Rust_UEFI` x86_64 source port is now present; IA32/AArch64 app builds and firmware runtime tests remain pending.
