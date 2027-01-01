@@ -1,6 +1,6 @@
 # Espressif ESP-family targets
 
-This document is the hardware/architecture inventory for a future embedded Cat port. It is a roadmap, not a claim that the current Rust terminal application already builds or runs on these chips.
+This document inventories Espressif MCU families and tracks the implementation status of the embedded Cat ports. It does not imply that every listed chip is already supported.
 
 ## Scope and implementation split
 
@@ -17,7 +17,7 @@ This document is the hardware/architecture inventory for a future embedded Cat p
 | ESP8266 / ESP8285 | Xtensa | Planned; legacy target |
 | ESP32 (classic) | Xtensa | Planned |
 | ESP32-S2 | Xtensa | Planned |
-| ESP32-S3 | Xtensa | First hardware target; not yet implemented |
+| ESP32-S3 | Xtensa | First C++ hardware target; initial implementation added, board validation pending |
 | ESP32-C2 | RISC-V | Planned; framework/package constraints apply |
 | ESP32-C3 | RISC-V | Planned |
 | ESP32-C5 | RISC-V | Planned |
