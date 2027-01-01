@@ -28,6 +28,8 @@ Cat/
 │   ├── Linux/              # Linux launcher
 │   └── BSD/                # BSD launcher
 ├── PORTS/
+│   ├── C_Linux/            # standalone C99 Linux port
+│   ├── C_Windows/          # standalone C99 Windows port
 │   ├── ASM/                # NASM x86-64 port: RES/TEXT, RES/WORK, RES/LOGS, RUN
 │   ├── BASIC/              # QB64-PE port: RES/TEXT, RES/WORK, RES/LOGS, RUN
 │   ├── C/                  # C99 port: RES/TEXT, RES/WORK, RES/LOGS, RUN
