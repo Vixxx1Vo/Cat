@@ -34,6 +34,7 @@ fn install_crash_logging() {
         append_crush_log("Previous Cat session ended unexpectedly.");
     }
     let _ = fs::write(RUN_MARKER, b"running\n");
+    append_crush_log("Session started.");
     std::panic::set_hook(Box::new(|info| {
         append_crush_log(&format!("PANIC: {info}"));
     }));
