@@ -15,7 +15,7 @@
     beq @line1
     sta $052a,x
     lda #$01
-    sta $d82a,x
+    sta $d92a,x
     inx
     cpx #$13
     bne @title
@@ -27,7 +27,7 @@
     beq @line2
     sta $05a0,x
     lda #$07
-    sta $d8a0,x
+    sta $d9a0,x
     inx
     cpx #$0a
     bne @row1
@@ -39,7 +39,7 @@
     beq @line3
     sta $05c8,x
     lda #$07
-    sta $d8c8,x
+    sta $d9c8,x
     inx
     cpx #$0a
     bne @row2
@@ -51,7 +51,7 @@
     beq @wait
     sta $05f0,x
     lda #$07
-    sta $d8f0,x
+    sta $d9f0,x
     inx
     cpx #$0a
     bne @row3
