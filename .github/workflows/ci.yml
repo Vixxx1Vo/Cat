@@ -129,8 +129,13 @@ jobs:
         run: |
           nasm -f elf64 PORTS/ASM/RES/WORK/x86_64-linux/cat.asm -o build/cat-asm.o
           ld build/cat-asm.o -o build/cat-asm
-      - name: Check QB64 source is present
-        run: test -s PORTS/BASIC/RES/WORK/qb64/cat.bas
+          nasm -f elf64 PORTS/ASM_Linux/RES/WORK/x86_64-linux/cat.asm -o build/cat-asm-linux.o
+          ld build/cat-asm-linux.o -o build/cat-asm-linux
+      - name: Check OS-specific QB64 source copies
+        run: |
+          test -s PORTS/BASIC/RES/WORK/qb64/cat.bas
+          test -s PORTS/BASIC_Linux/RES/WORK/qb64/cat.bas
+          test -s PORTS/BASIC_Windows/RES/WORK/qb64/cat.bas
       - name: Build ESP32-S3 StickS3 firmware
         run: |
           python3 -m pip install --user --break-system-packages platformio
