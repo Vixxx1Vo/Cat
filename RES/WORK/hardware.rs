@@ -497,8 +497,8 @@ mod tests {
         }
         let mut reader = SliceReader { bytes: &bytes, max_chunk: 32 };
         let mut cache = [0u8; 32];
-        assert_eq!(PackedFileIndex::build(&mut reader, bytes.len() as u64, &mut cache),
-            Err(StorageError::InvalidFormat));
+        assert!(matches!(PackedFileIndex::build(&mut reader, bytes.len() as u64, &mut cache),
+            Err(StorageError::InvalidFormat)));
     }
 
     #[test]
