@@ -30,4 +30,5 @@ exec qemu-system-x86_64 \
   -machine q35 -m 256M \
   -drive if=pflash,format=raw,unit=0,readonly=on,file="$CODE" \
   -drive if=pflash,format=raw,unit=1,file="$ROOT/build/OVMF_VARS.fd" \
-  -drive format=raw,file=fat:rw:"$ESP"
+  -drive if=none,id=esp,format=raw,file=fat:rw:"$ESP" \
+  -device qemu-xhci -device usb-storage,drive=esp
