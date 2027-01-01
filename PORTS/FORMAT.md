@@ -30,3 +30,7 @@ Trailing spaces are omitted; leading spaces are retained. Empty rows have width 
 - RES/TEXT/main.cat1: main cat, 72 frames.
 - RES/TEXT/mini.cat1: mini cat, 72 frames.
 - Original text files remain the human-editable source assets. Regenerate CAT1 resources whenever they change and verify round-trip equivalence in CI.
+
+## Generator
+
+Run `python3 tools/generate_cat1.py` from the repository root to regenerate both binary assets. Run `python3 tools/generate_cat1.py --check` to verify that committed assets match the editable text sources. CI runs this check before the Rust unit tests.
