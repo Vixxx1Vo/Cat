@@ -14,17 +14,20 @@ use crossterm::{
 };
 use std::{
     env,
+    fs::{self, OpenOptions},
     io::{self, Write},
     thread,
     time::{Duration, Instant},
-    fs::{self, OpenOptions},
 };
 
-/// 100 ms per frame gives the current 10 FPS playback rate.
 const RUN_MARKER: &str = ".cat-running";
 
 fn append_crush_log(message: &str) {
-    if let Ok(mut file) = OpenOptions::new().create(true).append(true).open("CRUSH.log") {
+    if let Ok(mut file) = OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open("CRUSH.log")
+    {
         let _ = writeln!(file, "{message}");
     }
 }
@@ -46,6 +49,7 @@ impl Drop for RunMarker {
         let _ = fs::remove_file(RUN_MARKER);
     }
 }
+/// 100 ms per frame gives the current 10 FPS playback rate.
 const FRAME_DELAY: Duration = Duration::from_millis(100);
 
 /// Restores raw mode and terminal presentation when the scope exits.
@@ -141,7 +145,10 @@ fn main() -> io::Result<()> {
 
         if event::poll(Duration::from_millis(1))? {
             if let Event::Key(key) = event::read()? {
-                if matches!(key.code, KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('Q')) {
+                if matches!(
+                    key.code,
+                    KeyCode::Esc | KeyCode::Char('q') | KeyCode::Char('Q')
+                ) {
                     break;
                 }
             }
@@ -149,9 +156,12 @@ fn main() -> io::Result<()> {
 
         let frame = animation.frame_at(frame_index).expect("frame index is in range");
         let (columns, rows) = terminal::size().unwrap_or((80, 24));
-        let clipped = frame.lines().take(rows.saturating_sub(2) as usize)
+        let clipped = frame
+            .lines()
+            .take(rows.saturating_sub(2) as usize)
             .map(|line| line.chars().take(columns as usize).collect::<String>())
-            .collect::<Vec<_>>().join("\n");
+            .collect::<Vec<_>>()
+            .join("\n");
         queue!(stdout, MoveTo(0, 0), Clear(ClearType::All), Print(clipped))?;
         let height = frame.lines().count() as u16;
         queue!(
