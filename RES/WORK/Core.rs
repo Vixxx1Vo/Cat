@@ -8,7 +8,7 @@ impl Animation {
  pub const fn new(data: &'static str)->Self{Self{data}}
  pub const fn main_cat()->Self{Self::new(include_str!("../TEXT/3Df.txt"))}
  pub const fn mini_cat()->Self{Self::new(include_str!("../TEXT/3Df2.txt"))}
- pub fn frames(&self)->FrameIter<'static>{FrameIter{inner:self.data.trim_end_matches('\\n').split(FRAME_SEPARATOR)}}
+ pub fn frames(&self)->FrameIter<'static>{FrameIter{inner:self.data.trim_end_matches('\n').split(FRAME_SEPARATOR)}}
  pub fn frame_count(&self)->usize{self.frames().count()}
  pub fn frame_at(&self,index:usize)->Option<&'static str>{self.frames().nth(index)}
  pub fn is_valid(&self)->bool{self.frame_count()==EXPECTED_FRAME_COUNT}
