@@ -2,7 +2,15 @@
 
 A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in Rust.
 
-## Documentation\n\n- [Architecture and data flow](PORTS/ARCHITECTURE.md)\n- [Platform port catalog](PORTS/README.md)\n- [CAT1 packed animation format](PORTS/FORMAT.md)\n- [Portable input model](PORTS/INPUT.md)\n- [1 KiB Cat-owned RAM contract](PORTS/MEMORY.md)\n\n## Repository layout
+## Documentation
+
+- [Architecture and data flow](PORTS/ARCHITECTURE.md)
+- [Platform port catalog](PORTS/README.md)
+- [CAT1 packed animation format](PORTS/FORMAT.md)
+- [Portable input model](PORTS/INPUT.md)
+- [1 KiB Cat-owned RAM contract](PORTS/MEMORY.md)
+
+## Repository layout
 
 ```text
 Cat/
@@ -231,7 +239,7 @@ Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 - [ESP C++ firmware (M5Stack StickS3 / ESP32-S3)](PORTS/ESP/CPP/README.md)
 - [JavaScript browser edition](PORTS/ESP/JS/README.md)
 - [ESP family and validation roadmap](PORTS/ESP/README.md)
-\n\n### Current implementation caveats\n\n- The ESP32-S3 C++ prototype currently uses text frames, a frame offset/length index and a 2048-byte render buffer. It is not within the 1 KiB Cat-owned RAM limit; see [its memory notes](PORTS/ESP/CPP/README.md).\n- No port is currently certified as `1KIB-VERIFIED`. The 1 KiB figure is a design ceiling until a port publishes measured or statically bounded evidence.\n- The experimental Rust target workflow is best-effort and does not establish application, linker or hardware support.\n\n\n## Diagnostics and constrained startup\n\nWritable native ports append diagnostics to `CRUSH.log` and use a run marker to detect an unclean previous exit. On small terminals, errors are abbreviated below 50 columns and expanded at 50 columns or wider. ESP32-S3 uses a two-stage Main/Mini then RAM-profile menu; see [INPUT.md](PORTS/INPUT.md). DDR6 and ECC DDR6 are reserved future compatibility targets, not currently supported memory hardware.\n
+
 
 ## Diagnostics and constrained startup
 
