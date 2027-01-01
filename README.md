@@ -12,7 +12,7 @@ A tiny cross-platform rotating 3D-style ASCII cat. **Rust is the primary languag
 - [CAT1 packed animation format](PORTS/FORMAT.md)
 - [Portable input model](PORTS/INPUT.md)
 - [1 KiB Cat-owned RAM contract](PORTS/MEMORY.md)
-- [Hardware compatibility map](PORTS/HARDWARE.md)
+- [Memory models and resource I/O compatibility map](PORTS/HARDWARE.md)
 - [Per-port crash-log contract](PORTS/LOGGING.md)
 
 ## Repository layout
@@ -160,15 +160,72 @@ The main desktop application targets general-purpose Windows, macOS, Linux and B
 
 See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
 
-## Multi-language ports and 1 KiB RAM profile
+## Memory models and RAM profiles
+
+Cat does not identify compatibility by the physical generation of a RAM chip. DDR4, SDRAM or magnetic-core memory are relevant only insofar as the CPU, firmware and operating system expose usable memory to the program. The application consumes an address space and platform memory services; it is not a DRAM controller or memory diagnostic utility.
+
+### 16-bit x86 and DOS memory models
+
+Legacy 16-bit DOS/x86 ports must document the compiler memory model they use:
+
+- **Tiny** — code and data share one segment; typically suitable for a `.COM`-style layout.
+- **Small** — one code segment and one data segment.
+- **Compact** — one code segment and multiple data segments.
+- **Large** — multiple code and data segments.
+- **Huge** — large-model semantics with huge-pointer support for objects crossing segment boundaries.
+
+These are compiler/linker memory models, not types of physical RAM. The classic 16-bit segmented address space uses 64 KiB segment windows; far/huge pointer behavior and segment limits must be handled explicitly.
+
+DOS memory availability must be discovered through the relevant DOS services and documented separately:
+
+- **Conventional memory** — the base memory area, traditionally the first 640 KiB available to DOS applications.
+- **UMB** — Upper Memory Blocks.
+- **HMA** — High Memory Area.
+- **XMS** — Extended Memory Specification.
+- **EMS** — Expanded Memory Specification.
+
+A port may use only the memory services available on its target. It must not assume XMS, EMS, UMB or HMA exists on every DOS machine.
+
+### Static allocation and bounded RAM
+
+The constrained animation path is designed for **no_std / zero-allocation** operation: no heap, `malloc`, dynamic container growth or garbage collector is required by the core. Animation data stays in immutable resources (ROM/Flash or a file); the renderer uses pre-reserved static or caller-provided buffers and processes only the current frame/row.
+
+The project tracks compact **24-byte state** and **1024-byte Cat-owned RAM** profiles. These are implementation budgets, not claims that every current port has already passed measurement. The 1024-byte ceiling covers Cat-owned mutable state, buffers and stack reservation; OS, firmware, runtime, terminal, display-driver and external framebuffer memory must be reported separately. See [PORTS/MEMORY.md](PORTS/MEMORY.md) for the accounting rules and verification status.
+
+Desktop Rust retains its normal `std` + `crossterm` frontend. The `no_std` core is the reusable constrained component; desktop process memory is not claimed to fit inside the bare-metal 1 KiB profile.
+
+## Frame loading modes and media access
+
+Cat does not require a particular disk bus or storage medium. IDE, SATA, NVMe, USB, floppy or tape are platform-level details. What matters to the animation runtime is how frame resources become available and how reads behave.
+
+### In-Memory / Embedded mode
+
+- Animation frames may be embedded directly in the executable, firmware image or ROM.
+- After startup, playback can run entirely from the embedded resource without further filesystem or storage access.
+- Removing or disconnecting the original installation medium after successful loading must not interrupt playback in this mode.
+- Embedded resources are immutable; the decoder still uses bounded working buffers rather than expanding every frame into RAM.
+
+### Streaming mode
+
+- Frames may be read incrementally from a file or another platform resource provider.
+- Slow media (for example floppy disks or tape) must use bounded buffering; the compatibility target includes sector-oriented reads of **512 bytes** where the underlying device/API exposes 512-byte sectors.
+- The player must handle short reads, end-of-file, missing media and I/O errors without unbounded retries or full-animation allocation.
+- The exact physical sector size is platform/device-dependent; 512 bytes is a buffering profile, not a universal hardware claim.
+
+### Filesystems and raw boot resources
+
+Planned filesystem/resource providers include:
+
+- FAT12 — legacy floppy and small DOS media.
+- FAT16 — DOS and legacy removable media.
+- FAT32 — common removable media and UEFI system partitions.
+- Direct boot-sector / raw-disk resource loading — a specialized bootloader path that does not require mounting a filesystem.
+
+A raw boot path is not the same as an ordinary desktop application opening a file. It requires a dedicated bootloader or firmware backend, and must be implemented and verified separately. UEFI applications normally use firmware file/device protocols; DOS applications use DOS or BIOS services as appropriate. Cat does not claim to implement universal disk controllers or filesystem drivers.
 
 The shared packed animation format is [CAT1](PORTS/FORMAT.md). Its no-allocation Rust decoder reads one row into caller-owned storage; the original text files remain editable sources. Regenerate resources with `python3 tools/generate_cat1.py` and verify them with `python3 tools/generate_cat1.py --check`.
 
 The port catalog is maintained in [PORTS/README.md](PORTS/README.md). Resource-driven ports use a shared `RES/TEXT`, `RES/WORK`, `RES/LOGS`, `RUN` layout and carry standalone Main/Mini frame copies; CI checks those copies against the canonical resources. Native legacy-machine smoke ports may use a documented native representation instead (for example C64 screen codes) until the full animation decoder is implemented. See [port architecture](PORTS/ARCHITECTURE.md) and [crash-log contract](PORTS/LOGGING.md).
-
-The strict core profile has a ceiling of **1024 bytes of Cat-owned RAM**. ESP firmware additionally defines selectable 24 KiB and 1024 KB ceilings; these are budgets, not allocation requests. ROM/Flash/download size is unrestricted. Each language must use a bounded allocation strategy and publish a memory ledger; OS, runtime, terminal and driver allocations are reported separately. See [PORTS/MEMORY.md](PORTS/MEMORY.md).
-
-Desktop Rust keeps its normal `std` + `crossterm` frontend. The no_std core remains available to embedded and legacy ports. Desktop runtime overhead is not misrepresented as fitting inside the bare-metal 1 KiB Cat-owned RAM budget.
 
 Keyboard and physical-button mappings are standardized in [PORTS/INPUT.md](PORTS/INPUT.md).
 
@@ -253,16 +310,6 @@ cd RES/WORK
 cargo run --release
 ```
 
-## Cross-compiling
-
-Run these commands from `RES/WORK`. Install the target standard library, then build:
-
-```sh
-rustup target add aarch64-unknown-linux-gnu
-cargo build --release --target aarch64-unknown-linux-gnu
-```
-
-Cross-compiling may also require a platform linker, SDK or C toolchain. A successful cross-build does not prove that the program has been run on the destination hardware.
 
 ## Project files
 
