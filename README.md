@@ -26,10 +26,10 @@ Cat/
 │   ├── Linux/              # Linux launcher
 │   └── BSD/                # BSD launcher
 ├── PORTS/
-│   ├── ASM/                # NASM x86-64 port: RES/TEXT, RES/WORK, RUN
-│   ├── BASIC/              # QB64-PE port: RES/TEXT, RES/WORK, RUN
-│   ├── C/                  # C99 port: RES/TEXT, RES/WORK, RUN
-│   ├── CPP/                # C++17 port: RES/TEXT, RES/WORK, RUN
+│   ├── ASM/                # NASM x86-64 port: RES/TEXT, RES/WORK, RES/LOGS, RUN
+│   ├── BASIC/              # QB64-PE port: RES/TEXT, RES/WORK, RES/LOGS, RUN
+│   ├── C/                  # C99 port: RES/TEXT, RES/WORK, RES/LOGS, RUN
+│   ├── CPP/                # C++17 port: RES/TEXT, RES/WORK, RES/LOGS, RUN
 │   ├── ESP/                # ESP C++/JS ports with separate text resources
 │   ├── RUST/               # Rust architecture and ABI support guide
 │   ├── ARCHITECTURE.md     # shared port structure and data flow
@@ -252,4 +252,4 @@ Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 
 ## Diagnostics and constrained startup
 
-Native port log locations are reserved as `PORTS/<PORT>/LOGS/CRUSH.log`; per-port crash hooks will be wired after the log files are added. ESP32-S3 currently writes to LittleFS `/CRUSH.log`. The browser edition stores log text in browser storage and offers an export action because browsers cannot silently write arbitrary files. Small-terminal clipping is implemented only in the ports that document it. ESP32-S3 uses a two-stage Main/Mini then RAM-profile menu; see [INPUT.md](PORTS/INPUT.md). DDR6 and ECC DDR6 are reserved future compatibility targets, not currently supported memory hardware.
+Native port log locations are reserved as `PORTS/<PORT>/RES/LOGS/latest.log`; the placeholder files are empty and crash hooks are not wired yet. ESP32-S3 currently writes to LittleFS `/CRUSH.log`. The browser edition stores log text in browser storage and offers an export action because browsers cannot silently write arbitrary files. Small-terminal clipping is implemented only in the ports that document it. ESP32-S3 uses a two-stage Main/Mini then RAM-profile menu; see [INPUT.md](PORTS/INPUT.md). DDR6 and ECC DDR6 are reserved future compatibility targets, not currently supported memory hardware.
