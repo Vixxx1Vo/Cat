@@ -435,9 +435,26 @@ impl FileReadAt {
 
 impl crate::hardware::ReadAt for FileReadAt {
     fn read_at(&mut self, offset: u64, output: &mut [u8]) -> Result<usize, crate::hardware::StorageError> {
-        use std::io::{Read, Seek, SeekFrom};
-        self.file.seek(SeekFrom::Start(offset)).map_err(|_| crate::hardware::StorageError::Backend)?;
-        self.file.read(output).map_err(|_| crate::hardware::StorageError::Backend)
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::FileExt;
+            self.file.read_at(output, offset)
+                .map_err(|_| crate::hardware::StorageError::Backend)
+        }
+        #[cfg(windows)]
+        {
+            use std::os::windows::fs::FileExt;
+            self.file.seek_read(output, offset)
+                .map_err(|_| crate::hardware::StorageError::Backend)
+        }
+        #[cfg(not(any(unix, windows)))]
+        {
+            use std::io::{Read, Seek, SeekFrom};
+            self.file.seek(SeekFrom::Start(offset))
+                .map_err(|_| crate::hardware::StorageError::Backend)?;
+            self.file.read(output)
+                .map_err(|_| crate::hardware::StorageError::Backend)
+        }
     }
 }
 
