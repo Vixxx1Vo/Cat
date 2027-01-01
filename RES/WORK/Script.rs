@@ -49,6 +49,7 @@ impl Drop for RunMarker {
         let _ = fs::remove_file(RUN_MARKER);
     }
 }
+
 /// 100 ms per frame gives the current 10 FPS playback rate.
 const FRAME_DELAY: Duration = Duration::from_millis(100);
 
