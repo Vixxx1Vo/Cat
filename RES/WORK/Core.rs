@@ -6,6 +6,8 @@
 //! representation supports the existing desktop frontend; `PackedAnimation`
 //! exposes the CAT1 representation for bounded embedded decoders.
 
+pub mod hardware;
+
 pub const FRAME_SEPARATOR: &str = "\n---FRAME---\n";
 pub const EXPECTED_FRAME_COUNT: usize = 72;
 pub const CAT1_GLYPHS: &[u8; 8] = b" ^@#~ow|";
