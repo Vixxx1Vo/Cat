@@ -81,3 +81,29 @@ The constrained Rust path must remain no_std and no_alloc: static resources, fix
 ## Toolchain installation
 
 Install Rust/Cargo with https://rustup.rs/. For a target with a prebuilt standard-library component, add it with rustup target add TARGET. The target triple and target tier must be checked against the official platform list; Tier 3 targets or targets without prebuilt components may require nightly, build-std, a custom linker/sysroot or a vendor toolchain. Never treat the compiler's target-list entry as proof that the full Cat application builds or runs.
+
+
+## Current Cat implementation
+
+The repository contains a working Rust source tree at `RES/WORK/`:
+- `Core.rs` — `no_std` library with borrowed text-frame iteration and a CAT1 packed-resource decoder.
+- `Script.rs` — desktop terminal frontend using `std` and `crossterm`.
+- `Cargo.toml` — default `terminal` feature enables the executable frontend; `--no-default-features` checks the library without the terminal dependency.
+
+From the repository root, build and run the desktop application:
+
+```sh
+cd RES/WORK
+cargo run --release
+```
+
+Check only the portable library:
+
+```sh
+cargo check --lib --no-default-features
+cargo test --lib --no-default-features
+```
+
+The desktop frontend currently renders the original text resources. CAT1 assets and the no-allocation decoder are present and tested by core unit tests, but the terminal frontend has not yet switched to CAT1.
+
+The stable GitHub Actions matrix in `.github/workflows/ci.yml` separately checks the terminal package target matrix and a `no_std` library target matrix. The scheduled/manual experimental sweep is best-effort and uses `continue-on-error`; it is not evidence that every experimental target succeeds. Always use the workflow matrix and current run logs as the authoritative target list.
