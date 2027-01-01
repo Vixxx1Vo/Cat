@@ -5,7 +5,8 @@
 #include <cstring>
 #include "frame_data.hpp"
 
-namespace {\n// All symbols in this namespace are private to this translation unit.
+namespace {
+// All symbols in this namespace are private to this translation unit.
 constexpr uint32_t FRAME_MS = 100;
 constexpr const char* SEP = "\n---FRAME---\n";
 constexpr size_t SEP_LEN = 12;
@@ -18,6 +19,7 @@ bool miniMode = false;
 
 // Scan the PROGMEM text resource once and build per-frame byte ranges.
 // The two size_t tables consume RAM and are part of Cat-owned memory.
+bool indexFrames(const char* data) {
   const size_t total = strlen_P(data);
   size_t start = 0;
   frameCount = 0;
@@ -48,6 +50,7 @@ bool miniMode = false;
 // Copy and render the current complete frame. The 2048-byte static buffer
 // is intentionally documented as a prototype limitation: it alone exceeds
 // the shared 1024-byte Cat-owned RAM budget.
+void drawFrame() {
   const size_t len = frameLengths[frameIndex];
   static char buffer[2048];
   const size_t copyLen = min(len, sizeof(buffer) - 1);
@@ -65,6 +68,7 @@ bool miniMode = false;
 }
 
 // Arduino entry point: initialize M5Unified/display and index main frames.
+void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   M5.Display.setRotation(1);
@@ -79,6 +83,7 @@ bool miniMode = false;
 }
 
 // Arduino event loop: poll buttons and advance/render at 10 frames per second.
+void loop() {
   M5.update();
   if (M5.BtnB.wasPressed()) {
     M5.Display.fillScreen(TFT_BLACK);
