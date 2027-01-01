@@ -115,7 +115,7 @@ jobs:
         run: test -s PORTS/BASIC/qb64/cat.bas
       - name: Build ESP32-S3 StickS3 firmware
         run: |
-          python3 -m pip install --user platformio
+          python3 -m pip install --user --break-system-packages platformio
           cd PORTS/ESP/CPP/RES/WORK
           ~/.local/bin/pio run -e sticks3
 
