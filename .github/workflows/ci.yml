@@ -19,6 +19,8 @@ jobs:
       matrix:
         include:
           # Linux targets (cross-checks run on the Linux host).
+          - { os: ubuntu-latest, target: i586-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: i586-unknown-linux-musl }
           - { os: ubuntu-latest, target: i686-unknown-linux-gnu }
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
           # Linux x32 ABI: x86-64 ISA with 32-bit pointers (not i686).
@@ -28,10 +30,14 @@ jobs:
           - { os: ubuntu-latest, target: arm-unknown-linux-gnueabihf }
           - { os: ubuntu-latest, target: riscv64gc-unknown-linux-gnu }
           - { os: ubuntu-latest, target: riscv64gc-unknown-linux-musl }
+          - { os: ubuntu-latest, target: riscv64a23-unknown-linux-gnu }
           - { os: ubuntu-latest, target: loongarch64-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: loongarch64-unknown-linux-musl }
           - { os: ubuntu-latest, target: powerpc-unknown-linux-gnu }
           - { os: ubuntu-latest, target: powerpc64-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: powerpc64-unknown-linux-musl }
           - { os: ubuntu-latest, target: powerpc64le-unknown-linux-gnu }
+          - { os: ubuntu-latest, target: powerpc64le-unknown-linux-musl }
           - { os: ubuntu-latest, target: s390x-unknown-linux-gnu }
           - { os: ubuntu-latest, target: sparc64-unknown-linux-gnu }
           - { os: ubuntu-latest, target: x86_64-unknown-linux-musl }
@@ -51,6 +57,9 @@ jobs:
           - { os: windows-latest, target: x86_64-pc-windows-gnu }
           - { os: windows-latest, target: aarch64-pc-windows-msvc }
           - { os: windows-latest, target: aarch64-pc-windows-gnullvm }
+          - { os: windows-latest, target: x86_64-pc-windows-gnullvm }
+          - { os: windows-latest, target: i686-pc-windows-gnullvm }
+          - { os: windows-latest, target: arm64ec-pc-windows-msvc }
 
           # macOS targets.
           - { os: macos-latest, target: aarch64-apple-darwin }
@@ -59,6 +68,9 @@ jobs:
           # BSD-family targets. Cross-checking is not the same as native runtime testing.
           - { os: ubuntu-latest, target: x86_64-unknown-freebsd }
           - { os: ubuntu-latest, target: aarch64-unknown-freebsd }
+          - { os: ubuntu-latest, target: i686-unknown-freebsd }
+          - { os: ubuntu-latest, target: x86_64-pc-solaris }
+          - { os: ubuntu-latest, target: sparcv9-sun-solaris }
           - { os: ubuntu-latest, target: x86_64-unknown-netbsd }
 
     steps:
@@ -148,6 +160,9 @@ jobs:
           - thumbv8m.main-none-eabihf
           - aarch64-unknown-none
           - aarch64-unknown-none-softfloat
+          - i686-unknown-uefi
+          - x86_64-unknown-uefi
+          - aarch64-unknown-uefi
           - aarch64-apple-ios
           - aarch64-apple-ios-sim
           - x86_64-apple-ios
