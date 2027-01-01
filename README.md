@@ -7,6 +7,7 @@ A tiny cross-platform rotating 3D-style ASCII cat. **Rust is the primary languag
 - [Architecture and data flow](PORTS/ARCHITECTURE.md)
 - [Platform port catalog](PORTS/README.md)
 - [Architecture and compiler target inventory](PORTS/ARCHITECTURES.md)
+- [Modern and historical OS port matrix](PORTS/OS_TARGETS.md)
 - [BIOS, UEFI and firmware application roadmap](PORTS/FIRMWARE.md)
 - [CAT1 packed animation format](PORTS/FORMAT.md)
 - [Portable input model](PORTS/INPUT.md)
@@ -80,6 +81,9 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | `x86_64-pc-windows-gnu` | 64-bit Windows (GNU) |
 | `aarch64-pc-windows-msvc` | ARM64 Windows, including Snapdragon X PCs |
 | `aarch64-pc-windows-gnullvm` | ARM64 Windows, LLVM ABI |
+| `x86_64-pc-windows-gnullvm` | x86-64 Windows, LLVM ABI |
+| `i686-pc-windows-gnullvm` | 32-bit Windows, LLVM ABI |
+| `arm64ec-pc-windows-msvc` | Windows 11 ARM64EC hybrid ABI; distinct from ordinary AArch64 |
 
 ### macOS
 
@@ -92,18 +96,27 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 
 | Rust target | Notes |
 |---|---|
+| `i586-unknown-linux-gnu` | Original Pentium-class 32-bit x86 |
+| `i586-unknown-linux-musl` | Original Pentium-class 32-bit x86 with musl |
 | `i686-unknown-linux-gnu` | 32-bit x86 |
 | `x86_64-unknown-linux-gnu` | 64-bit x86 |
 | `x86_64-unknown-linux-gnux32` | Linux x32 ABI: x86-64 instructions with 32-bit pointers; not a separate CPU ISA |
 | `aarch64-unknown-linux-gnu` | ARM64 |
 | `armv7-unknown-linux-gnueabihf` | ARMv7-A hard-float |
 | `arm-unknown-linux-gnueabihf` | ARMv6 hard-float |
+| `armv5te-unknown-linux-musleabi` | ARMv5TE Linux with musl (soft-float ABI) |
+| `armv7-unknown-linux-musleabi` | ARMv7-A Linux with musl (soft-float ABI) |
+| `armv7-unknown-linux-musleabihf` | ARMv7-A Linux with musl (hard-float ABI) |
 | `riscv64gc-unknown-linux-gnu` | RISC-V 64 |
 | `riscv64gc-unknown-linux-musl` | RISC-V 64 with musl |
+| `riscv64a23-unknown-linux-gnu` | RISC-V RVA23 profile (newer baseline than generic RV64GC) |
 | `loongarch64-unknown-linux-gnu` | LoongArch 64 |
+| `loongarch64-unknown-linux-musl` | LoongArch 64 with musl |
 | `powerpc-unknown-linux-gnu` | 32-bit PowerPC |
 | `powerpc64-unknown-linux-gnu` | PowerPC 64 |
+| `powerpc64-unknown-linux-musl` | PowerPC 64 with musl |
 | `powerpc64le-unknown-linux-gnu` | PowerPC 64 little-endian |
+| `powerpc64le-unknown-linux-musl` | PowerPC 64 little-endian with musl |
 | `s390x-unknown-linux-gnu` | IBM Z / s390x |
 | `sparc64-unknown-linux-gnu` | SPARC 64 |
 | `x86_64-unknown-linux-musl` | x86_64 with musl |
@@ -120,8 +133,14 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | Rust target | Notes |
 |---|---|
 | `x86_64-unknown-illumos` | illumos x86-64 |
+| `x86_64-pc-solaris` | Solaris 11.4 x86-64 (Tier 2; no official rustup binary component) |
+| `sparcv9-sun-solaris` | Solaris 11.4 SPARC V9 (Tier 2; no official rustup binary component) |
+| `aarch64-unknown-linux-ohos` | OpenHarmony ARM64 |
+| `armv7-unknown-linux-ohos` | OpenHarmony ARMv7-A |
+| `x86_64-unknown-linux-ohos` | OpenHarmony x86-64 |
+| `loongarch64-unknown-linux-ohos` | OpenHarmony LoongArch64 |
 
-Solaris (`x86_64-pc-solaris`) and OpenBSD (`x86_64-unknown-openbsd`) are also Rust targets, but are not part of the current stable rustup CI matrix: Solaris does not have an official rustup target component, and OpenBSD is Tier 3.
+Solaris targets are Tier 2 but do not have official prebuilt rustup target components. OpenBSD targets are Tier 3 and likewise have no official prebuilt target components; they need a separately provisioned compiler/toolchain and sysroot.
 
 ### BSD family
 
@@ -129,11 +148,15 @@ Solaris (`x86_64-pc-solaris`) and OpenBSD (`x86_64-unknown-openbsd`) are also Ru
 |---|---|
 | `x86_64-unknown-freebsd` | FreeBSD amd64 |
 | `aarch64-unknown-freebsd` | FreeBSD ARM64 |
+| `i686-unknown-freebsd` | FreeBSD 32-bit x86 |
 | `x86_64-unknown-netbsd` | NetBSD amd64 |
+| `i686-unknown-netbsd` | NetBSD 32-bit x86 |
+| `i586-unknown-netbsd` | NetBSD original Pentium-class x86 (Tier 2) |
+| `x86_64-unknown-openbsd` | OpenBSD amd64 (Tier 3; no official prebuilt component) |
 
 **Support levels:** CI compilation means the source and dependencies type-check for that target. It does not prove a linked executable runs on physical hardware. Some targets are Tier 3 or need a target-specific linker/sysroot; those may require community testing. Rust's target tiers and availability can change.
 
-This project intentionally targets general-purpose Windows, macOS, Linux and BSD-family systems. Bare-metal `no_std` targets (microcontrollers, bootloaders, GPUs and similar) are not application targets for this terminal program: they do not provide the operating-system terminal and process environment it requires.
+The main desktop application targets general-purpose Windows, macOS, Linux and BSD-family systems. Android, OpenHarmony, Solaris/illumos, Redox, Haiku, QNX, VxWorks, NuttX and other runtimes are tracked separately in [OS_TARGETS.md](PORTS/OS_TARGETS.md); they require their own packaging, SDK, ABI or console backend. Bare-metal `no_std` targets (microcontrollers, bootloaders, GPUs and similar) are not application targets for this terminal program: they do not provide the operating-system terminal and process environment it requires.
 
 See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
 
@@ -161,7 +184,7 @@ The target inventory covers ESP8266/ESP8285 and the ESP32 families, including cl
 
 The shared animation library lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes the original text animation iterator and a CAT1 packed-resource decoder. The terminal application is a separate optional frontend enabled by the default `terminal` feature. The current desktop frontend still reads the text resources; CAT1 decoding is available in the core but is not yet wired into that frontend. Embedded, kernel, firmware and legacy-system frontends can reuse the core without enabling the terminal feature.
 
-The `no_std` CI matrix checks ARMv6-M, ARMv7-M, ARMv7E-M, ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64 target families. The terminal CI separately checks the Linux x32 ABI, Android ABIs and multiple non-x86 operating-system targets. Solaris and OpenBSD are known Rust targets but are not currently in the stable downloadable CI set; Tier 3 and targets without prebuilt rustup components require separate toolchains. These are compile checks; they do not prove physical-device runtime support.
+The `no_std` CI matrix checks ARMv6-M, ARMv7-M, ARMv7E-M, ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64 target families. The terminal CI separately checks Linux x32, legacy i586, Android ABIs, FreeBSD, NetBSD and multiple non-x86 operating-system targets. Solaris is Tier 2 but has no official rustup binary components; OpenBSD is Tier 3. Both require separate toolchains/sysroots and are not part of the stable downloadable CI matrix. These are compile checks; they do not prove physical-device runtime support.
 
 See [PORTS/ARCHITECTURES.md](PORTS/ARCHITECTURES.md) for the expanded ISA/toolchain inventory and [PORTS/FIRMWARE.md](PORTS/FIRMWARE.md) for pre-OS application targets.
 
