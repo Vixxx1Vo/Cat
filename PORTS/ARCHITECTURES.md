@@ -36,19 +36,11 @@ This is a discovery and implementation roadmap, not a claim that every listed ta
 - AVR 8-bit; 8051/MCS-51; Z80/eZ80.
 - 8086/8088 real-mode x86, 80186 and 80286; distinguish DOS `.COM`/`.EXE` real-mode programs from 386+ protected-mode DOS extenders and Win9x DOS VMs.
 - Intel 8080/8085 and Z80 are separate instruction sets; CP/M BDOS compatibility does not make their binaries interchangeable.
-- 8086/8088 real-mode x86, 80186 and 80286; distinguish DOS .COM/.EXE real-mode programs from 386+ protected-mode DOS extenders and Win9x DOS VMs.
-- Intel 8080/8085 and Z80 are separate instruction sets; CP/M BDOS compatibility does not make their binaries interchangeable.
 - MOS 6502, 65C02 and WDC 65816 (e.g. C64, Apple II, Atari, Commander X16 and SNES-class targets, each with a separate machine backend).
 - Motorola 6800/6809; Intel 8080/8085.
 - PIC 8/16/32-bit families; MSP430; STM8; RL78; V850; H8/300.
 - CRIS; M32R; Blackfin; TI C6000/C6x DSP.
 - Add other MCU families only when a maintained compiler/assembler and a real target environment are identified.
-
-### First legacy port implementations
-- `ASM_DOS`: NASM flat-binary `.COM` smoke test for 8086 real mode and DOS INT 21h. Source is present; build/emulator validation pending.
-- `BASIC_Windows95`: QBASIC text-mode smoke test running as a 16-bit DOS application inside the Windows 95 DOS VM. This does not imply Windows 95 supports 8086/286 CPUs.
-- `ASM_C64`: ca65 6502/6510 Commodore 64 smoke test; full animation remains pending.
-- `C_OS2`: 32-bit x86 OS/2 console smoke test using Open Watcom; compiler/link/runtime validation pending.
 
 ### First legacy port implementations
 - `ASM_DOS`: NASM flat-binary `.COM` smoke test for 8086 real mode and DOS INT 21h. Source is present; CI build configured, DOS runtime validation pending.
