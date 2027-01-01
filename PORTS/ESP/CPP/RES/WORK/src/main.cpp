@@ -1,9 +1,9 @@
-#include <Arduino.h>
+#include <Arduino.h>\n// Standalone Arduino/M5Unified frontend for the StickS3 ESP32-S3 profile.\n// This prototype currently uses text frames and exceeds Cat's 1 KiB RAM cap.
 #include <M5Unified.h>
 #include <cstring>
 #include "frame_data.hpp"
 
-namespace {
+namespace {\n// All symbols in this namespace are private to this translation unit.
 constexpr uint32_t FRAME_MS = 100;
 constexpr const char* SEP = "\n---FRAME---\n";
 constexpr size_t SEP_LEN = 12;
@@ -14,7 +14,7 @@ size_t frameCount = 0;
 size_t frameIndex = 0;
 bool miniMode = false;
 
-bool indexFrames(const char* data) {
+// Scan the PROGMEM text resource once and build per-frame byte ranges.\n// The two size_t tables consume RAM and are part of Cat-owned memory.
   const size_t total = strlen_P(data);
   size_t start = 0;
   frameCount = 0;
@@ -42,7 +42,7 @@ bool indexFrames(const char* data) {
   return frameCount == 72;
 }
 
-void drawFrame() {
+// Copy and render the current complete frame. The 2048-byte static buffer\n// is intentionally documented as a prototype limitation: it alone exceeds\n// the shared 1024-byte Cat-owned RAM budget.
   const size_t len = frameLengths[frameIndex];
   static char buffer[2048];
   const size_t copyLen = min(len, sizeof(buffer) - 1);
@@ -59,7 +59,7 @@ void drawFrame() {
 }
 }
 
-void setup() {
+// Arduino entry point: initialize M5Unified/display and index main frames.
   auto cfg = M5.config();
   M5.begin(cfg);
   M5.Display.setRotation(1);
@@ -73,7 +73,7 @@ void setup() {
   if (!indexFrames(activeData)) M5.Display.println("Frame data error");
 }
 
-void loop() {
+// Arduino event loop: poll buttons and advance/render at 10 frames per second.
   M5.update();
   if (M5.BtnB.wasPressed()) {
     M5.Display.fillScreen(TFT_BLACK);
