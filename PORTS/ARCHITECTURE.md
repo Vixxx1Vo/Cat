@@ -54,7 +54,7 @@ The Rust terminal application, ESP32-S3 prototype and browser edition are separa
 
 The 1024-byte limit applies only to mutable memory owned or reserved by Cat, not the entire host process or firmware. It includes Cat globals, stack, buffers, input state and heap. Host OS, language runtime, framework, terminal, display driver and external framebuffer memory must be reported separately. See [MEMORY.md](MEMORY.md).
 
-The Rust core is designed for allocation-free use, but this design intent is not itself a measured 1 KiB proof. The current ESP32-S3 C++ prototype exceeds the limit because it has a 2048-byte frame buffer plus frame offset/length arrays. No port is currently marked 1KIB-VERIFIED.
+The Rust core is designed for allocation-free use, but this design intent is not itself a measured 1 KiB proof. The ESP32-S3 source is being changed to Flash-streamed frame lookup and a bounded row buffer; its 24 KiB profile is not yet measured. It is not claimed to fit the strict 1 KiB core profile. No port is currently marked 1KIB-VERIFIED.
 
 ## CI and support claims
 
