@@ -103,7 +103,7 @@ The upstream Rust platform table is a moving target list, not a promise that Cat
 - Other OS families: `x86_64-unknown-redox`, `aarch64-unknown-redox`, `x86_64-unknown-fuchsia`, `aarch64-unknown-fuchsia`, `aarch64-unknown-qnx`, `aarch64-unknown-nto-qnx710`, `aarch64-wrs-vxworks`, `aarch64-unknown-nuttx`, and `armv7a-nuttx-eabihf`.
 
 ### Additional firmware and freestanding targets
-- Rust UEFI targets: `i686-unknown-uefi`, `x86_64-unknown-uefi`, `aarch64-unknown-uefi`. These produce UEFI-oriented PE/COFF output; the Cat firmware entry point, protocol usage and image loading still need a separate firmware port and runtime tests.
+- Rust UEFI targets: `i686-unknown-uefi`, `x86_64-unknown-uefi`, `aarch64-unknown-uefi`. These produce UEFI-oriented PE/COFF output. A first `Rust_UEFI` x86_64 source port is now present; IA32/AArch64 app builds and firmware runtime tests remain pending.
 - `arm64ec-pc-windows-msvc` is a Windows hybrid ABI target; do not treat it as generic ARM64.
 - Apple platform targets now include additional iOS/tvOS/watchOS/visionOS and simulator variants. They are separate application SDK targets, not additions to the desktop macOS launcher.
 - WASI Preview 3 (`wasm32-wasip3`) and threaded WASI Preview 1 (`wasm32-wasip1-threads`) are separate runtime profiles. The browser JavaScript port is not a WASI binary.
