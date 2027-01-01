@@ -22,7 +22,7 @@ Copy `RES/WORK/cat.bas` and the QBASIC interpreter to the same directory, then r
 qbasic /run cat.bas
 ```
 
-From the port directory in the Windows 95 DOS prompt, run `RUN\\run.bat` after placing `QBASIC.EXE` on PATH.
+From the port directory in the Windows 95 DOS prompt, run `RUN\run.bat` after placing `QBASIC.EXE` on PATH.
 
 ## Compatibility boundary
 
