@@ -24,3 +24,8 @@ python3 -m http.server 8000
 Then open `http://localhost:8000/` in a browser. The browser's module loader fetches the animation files, so opening the page directly with `file://` is not supported.
 
 This is a browser frontend, not an ESP8266/ESP32 firmware port. Browser engine memory is outside the 1 KiB constrained profile.
+
+
+## Browser diagnostics
+
+The browser cannot silently create or overwrite a local file. It persists the `CRUSH.log` text in localStorage and provides an **Export CRUSH.log** control to download a text file. If browser storage is disabled, errors are sent to the developer console instead.
