@@ -18,16 +18,11 @@ A tiny cross-platform rotating 3D-style ASCII cat. **Rust is the primary languag
 ## Repository layout
 
 ```text
-Cat/
+Cat-PORTS/
 ├── .github/              # GitHub Actions
 ├── RES/
 │   ├── WORK/              # Rust source and Cargo manifest
 │   └── TEXT/              # Animation frames and text resources
-├── RUN/
-│   ├── Windows/           # Windows launchers
-│   ├── macOS/              # macOS launcher
-│   ├── Linux/              # Linux launcher
-│   └── BSD/                # BSD launcher
 ├── PORTS/
 │   ├── C_Linux/            # standalone C99 Linux port
 │   ├── C_Windows/          # standalone C99 Windows port
@@ -292,24 +287,11 @@ cargo build --release --target aarch64-unknown-linux-gnu
 
 Cross-compilation may require a matching linker, SDK or C toolchain. A successful cross-build is not a runtime test. See the [official Rust platform support list](https://doc.rust-lang.org/rustc/platform-support.html).
 
-## Run
+## Build and run
 
-Use the launcher for your operating system:
+The former root-level Windows, Linux, BSD and macOS launchers were removed: this repository is now the experimental port collection, not the primary desktop application. Build and run a concrete port using the instructions in that port's own directory. The old root Rust terminal frontend remains reference code only; it is not exposed through a repository-wide launcher.
 
-- Windows: `RUN/Windows/run.bat` or `RUN/Windows/run.ps1`
-- macOS: `sh RUN/macOS/run.sh`
-- Linux: `sh RUN/Linux/run.sh`
-- BSD: `sh RUN/BSD/run.sh`
-
-Launchers detect the native Rust target automatically. Use `--list-targets` to list triples known to the installed compiler, `--target TRIPLE` to select an installed target, and `--build-only` for cross-compilation. Compiler-known does not mean installable, linkable or runtime-tested; add missing target components with `rustup target add TRIPLE`. Windows, Linux and BSD launchers keep cross-built binaries from being executed on the wrong host.
-
-Or build directly from the project directory:
-
-```sh
-cd RES/WORK
-cargo run --release
-```
-
+For the dedicated C and C++ desktop ports, see their individual `PORTS/C_*/README.md` and `PORTS/CPP_*/README.md` files.
 
 ## Project files
 
