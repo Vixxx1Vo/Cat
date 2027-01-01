@@ -16,8 +16,7 @@ pub enum MemoryKind {
     Nvdimm, PersistentMemory, Mram, Reram,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-/// Physical packaging is independent of the DRAM/SRAM technology.
+#/// Physical packaging is independent of the DRAM/SRAM technology.
 /// Unknown is mandatory when firmware/OS does not expose a trustworthy inventory.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MemoryModuleFormFactor {
@@ -50,6 +49,7 @@ impl MemoryInventory<'_> {
     }
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EccState {
     Unknown, ReportedEnabled, ReportedDisabled,
@@ -85,7 +85,8 @@ impl MemorySnapshot {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum StorageTransport {
     Unknown, Floppy, Optical, Pata, Scsi, Sata, Sas, NvmePcie,
-    UsbMassStorage, CompactFlash, SdMmc, Emmc, Ufs, Network, RamDisk,\n    VirtioBlock, XenBlock, FireWire,
+    UsbMassStorage, CompactFlash, SdMmc, Emmc, Ufs, Network, RamDisk,
+    VirtioBlock, XenBlock, FireWire,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -96,6 +97,8 @@ pub struct StorageSnapshot {
     pub removable: Option<bool>,
     pub average_read_latency_us: Option<u32>,
     pub sequential_read_bytes_per_sec: Option<u64>,
+    /// True for a rotating medium; never inferred from connector shape.
+    pub rotational: Option<bool>,
 }
 
 impl StorageSnapshot {
@@ -107,6 +110,7 @@ impl StorageSnapshot {
             removable: None,
             average_read_latency_us: None,
             sequential_read_bytes_per_sec: None,
+            rotational: None,
         }
     }
 }
@@ -175,7 +179,8 @@ pub fn plan_runtime(memory: MemorySnapshot, storage: StorageSnapshot) -> Runtime
             | StorageTransport::UsbMassStorage
             | StorageTransport::CompactFlash
             | StorageTransport::SdMmc
-    ) || storage.removable == Some(true)\n        || storage.rotational == Some(true)
+    ) || storage.removable == Some(true)
+        || storage.rotational == Some(true)
         || storage.average_read_latency_us.map(|latency| latency >= 10_000).unwrap_or(false);
 
     let latency_io = match storage.average_read_latency_us {
@@ -298,6 +303,7 @@ mod tests {
             removable: Some(false),
             average_read_latency_us: Some(80),
             sequential_read_bytes_per_sec: None,
+            rotational: Some(false),
         };
         let plan = plan_runtime(memory, storage);
         assert!(plan.cat_owned_budget_bytes as usize <= MAX_CAT_OWNED_RAM);
