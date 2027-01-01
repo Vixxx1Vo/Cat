@@ -368,7 +368,12 @@ fn linux_block_metadata(device: &str) -> (crate::hardware::StorageTransport, Opt
     } else {
         transport
     };
-    let removable = std::fs::read_to_string(class_path.join("removable")).ok()
+    let removable_value = std::fs::read_to_string(class_path.join("removable"))
+        .ok()
+        .or_else(|| real_path.parent().and_then(|parent| {
+            std::fs::read_to_string(parent.join("removable")).ok()
+        }));
+    let removable = removable_value
         .and_then(|value| match value.trim() { "0" => Some(false), "1" => Some(true), _ => None });
     let sectors = std::fs::read_to_string(class_path.join("size")).ok()
         .and_then(|value| value.trim().parse::<u64>().ok());
