@@ -1,69 +1,86 @@
-# Architecture and data flow
+# Port architecture and resource flow
 
-## Project layers
+## Shared repository contract
 
-Cat is split into reusable animation data/decoding and platform-specific frontends. A frontend owns the display, clock and input backend; it should not duplicate animation semantics.
+Every concrete port has the same three top-level responsibilities:
+
+- `RES/TEXT/` — standalone, complete animation resources. `3Df.txt` is Main; `3Df2.txt` is Mini.
+- `RES/WORK/` — source code, build configuration and target-specific implementation.
+- `RUN/` — build, launch, flash or upload scripts.
+
+The per-port text files are **full independent copies**, not snippets or generated strings inside source code. CI checks that each copy is byte-for-byte identical to the canonical root files in `RES/TEXT/`. This keeps ports self-contained while still detecting accidental drift.
+
+## Data flow
 
 ```text
-Editable animation text
-  RES/TEXT/3Df.txt + 3Df2.txt
+Canonical editable resources
+  RES/TEXT/3Df.txt
+  RES/TEXT/3Df2.txt
           |
-          +--> Rust text Animation (current desktop frontend)
+          +--> Rust desktop: RES/WORK/Script.rs
           |
-          +--> tools/generate_cat1.py --> main.cat1 / mini.cat1
-                                      |
-                                      +--> Rust PackedAnimation decoder
-                                      +--> future embedded/legacy decoders
-
-Frontends:
-  PORTS/C/src/main.c               C99 terminal reference
-  PORTS/CPP/src/main.cpp           C++17 terminal reference
-  PORTS/ASM/x86_64-linux/cat.asm   NASM Linux x86-64 smoke port
-  PORTS/BASIC/qb64/cat.bas         QB64-PE reference
-  RES/WORK/Script.rs                 Rust + std + crossterm terminal
-  PORTS/ESP/CPP/.../main.cpp         Arduino + M5Unified display/buttons
-  PORTS/ESP/JS/.../cat.js            Browser DOM + keyboard
+          +--> byte-identical standalone copies per port
+                  |
+                  +--> PORTS/C/RES/TEXT + RES/WORK + RUN
+                  +--> PORTS/CPP/RES/TEXT + RES/WORK + RUN
+                  +--> PORTS/ASM/RES/TEXT + RES/WORK + RUN
+                  +--> PORTS/BASIC/RES/TEXT + RES/WORK + RUN
+                  +--> PORTS/ESP/CPP/RES/TEXT + RES/WORK + RUN
+                  +--> PORTS/ESP/JS/RES/TEXT + RES/WORK
 ```
+
+The C and C++ terminal players select one resource and stream frames from the text file. The QB64-PE player reads lines from the selected file. The NASM Linux x86-64 smoke port selects and streams the chosen file to stdout; it is not yet a timed animation player. ESP32-S3 uploads the two files to LittleFS and reads frames from flash storage. The browser edition fetches the two local assets through its static server.
+
+## Port directory layout
+
+Example:
+
+```text
+PORTS/C/
+├── RES/
+│   ├── TEXT/
+│   │   ├── 3Df.txt
+│   │   └── 3Df2.txt
+│   └── WORK/
+│       ├── CMakeLists.txt
+│       └── src/main.c
+├── RUN/
+│   ├── build.sh
+│   └── run.sh
+└── README.md
+```
+
+Other ports use the same structure with toolchain-specific files under `RES/WORK`. ESP32-S3 additionally has `RUN/uploadfs.sh` to copy `RES/TEXT` into LittleFS.
 
 ## Rust desktop application
 
-- `RES/WORK/Cargo.toml` defines package `cat`, library path `Core.rs`, executable path `Script.rs`, and the optional `terminal` feature.
-- The default feature enables `crossterm` for terminal input/output. Disabling default features leaves the `no_std` library build.
-- `Core.rs` contains the text animation view/iterator and the packed CAT1 view/decoder.
-- `Script.rs` implements the interactive terminal application, menu, terminal-mode guard, frame timing and quit handling.
-
-The terminal executable currently selects the text `Animation` resources. CAT1 is generated and tested, and its decoder is exposed by the core, but the terminal frontend has not yet been migrated to CAT1.
+- `RES/WORK/Cargo.toml` defines the package, library and terminal executable.
+- `RES/WORK/Core.rs` contains the no_std animation core and CAT1 decoder.
+- `RES/WORK/Script.rs` implements the terminal application.
+- The Rust desktop frontend currently consumes the canonical text resources. CAT1 generation and decoding are available, but not every frontend has migrated to CAT1.
 
 ## CAT1 resource pipeline
 
-1. Edit the canonical text assets in `RES/TEXT/`.
-2. Run `python3 tools/generate_cat1.py` from the repository root.
-3. Commit the generated `.cat1` resources with the source text.
-4. Run `python3 tools/generate_cat1.py --check` to detect stale generated assets.
-5. CI runs the generator check and Rust core unit tests.
+1. Edit canonical text assets in root `RES/TEXT/`.
+2. Run `python3 tools/generate_cat1.py`.
+3. Commit generated `.cat1` resources.
+4. Run `python3 tools/generate_cat1.py --check`.
+5. Run `python3 tools/check_port_assets.py` to verify every standalone port copy.
 
-CAT1 is byte-order independent and uses a glyph palette plus row-level run-length encoding. See [FORMAT.md](FORMAT.md). The Rust decoder reads a frame view and decodes one row into caller-provided memory; it does not allocate or expand the full animation.
+CAT1 is byte-order independent and uses glyph palette plus row-level run-length encoding. See [FORMAT.md](FORMAT.md).
 
 ## Port boundaries
 
-Each port adapts the logical animation to its host:
-- **Input:** convert keys/buttons/encoders into actions from [INPUT.md](INPUT.md).
-- **Output:** render to terminal, LCD, framebuffer, serial console or browser DOM.
-- **Timing:** schedule frame changes at the desired rate (currently 10 FPS).
-- **Resources:** load immutable text or CAT1 assets from the appropriate storage class.
+Each port adapts input, output, timing, file access and diagnostics to its host. A frontend must document its actual backend rather than imply that all ports share one implementation.
 
-The Rust terminal application, ESP32-S3 prototype and browser edition are separate frontends. A port must document its actual resource format and backend rather than implying all ports share one implementation.
+## Diagnostics
+
+Native ports reserve `LOGS/CRUSH.log` inside each port folder. The actual log files and per-port crash hooks are a separate next step. ESP32-S3 currently stores its log in LittleFS `/CRUSH.log`; browser logging uses localStorage plus export. See [LOGGING.md](LOGGING.md).
 
 ## Memory model
 
-The 1024-byte limit applies only to mutable memory owned or reserved by Cat, not the entire host process or firmware. It includes Cat globals, stack, buffers, input state and heap. Host OS, language runtime, framework, terminal, display driver and external framebuffer memory must be reported separately. See [MEMORY.md](MEMORY.md).
-
-The Rust core is designed for allocation-free use, but this design intent is not itself a measured 1 KiB proof. The ESP32-S3 source now uses Flash-streamed frame lookup and a bounded row buffer; its 24 KiB profile is not yet measured. It is not claimed to fit the strict 1 KiB core profile. No port is currently marked 1KIB-VERIFIED.
+The 1024-byte limit applies only to mutable memory owned or reserved by Cat, not the entire host process or firmware. OS, language runtime, RTOS, terminal, display driver and external framebuffer memory must be reported separately. See [MEMORY.md](MEMORY.md).
 
 ## CI and support claims
 
-- `.github/workflows/ci.yml` checks the Rust desktop application across a maintained target matrix, checks the no_std core on a separate target matrix, verifies generated CAT1 resources, and runs core tests on the native Linux job.
-- `.github/workflows/experimental-targets.yml` is a scheduled/manual best-effort probe for additional targets. It uses nightly Rust and `continue-on-error`; it is not a release gate.
-- CI compile checks do not prove a linked executable, working terminal, correct peripheral configuration or physical hardware runtime.
-
-See [README.md](../README.md) for user installation and [PORTS/README.md](README.md) for the port catalog.
+CI builds selected desktop/embedded reference ports and checks resource-copy consistency. A compile check does not prove a linked executable runs on all hardware or that a physical device is validated. Verification levels are defined in [README.md](README.md).
