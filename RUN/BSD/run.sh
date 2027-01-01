@@ -49,10 +49,16 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if ! rustup target list --installed | grep -Fxq "$TARGET"; then
-  echo "Rust target '$TARGET' is not installed." >&2
-  echo "Install it with: rustup target add $TARGET" >&2
-  exit 2
+if [ "$TARGET" != "$HOST_TARGET" ]; then
+  if ! command -v rustup >/dev/null 2>&1; then
+    echo "Cross-compilation requires rustup to install target components." >&2
+    exit 2
+  fi
+  if ! rustup target list --installed | grep -Fxq "$TARGET"; then
+    echo "Rust target '$TARGET' is not installed." >&2
+    echo "Install it with: rustup target add $TARGET" >&2
+    exit 2
+  fi
 fi
 
 if [ "$TARGET" = "$HOST_TARGET" ] && [ "$BUILD_ONLY" -eq 0 ]; then
