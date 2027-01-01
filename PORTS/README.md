@@ -9,7 +9,7 @@ Every port is independently selectable. A user should be able to identify the la
 - [Input model](INPUT.md) — logical controls and platform mappings.
 - [Hardware compatibility: RAM generations and storage](HARDWARE.md) — legacy to future memory classes, storage buses and host-driver boundaries.
 - [Memory contract](MEMORY.md) — 1024-byte core ceiling plus the ESP-specific 24 KiB and 1024 KB profiles and evidence requirements.
-- [Crash-log contract](LOGGING.md) — reserved per-port log paths and platform-specific logging behavior.
+- [Crash-log contract](LOGGING.md) — per-port `RES/LOGS/latest.log` paths and platform-specific logging behavior.
 
 ## Port families and current status
 
