@@ -9,6 +9,7 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 - [CAT1 packed animation format](PORTS/FORMAT.md)
 - [Portable input model](PORTS/INPUT.md)
 - [1 KiB Cat-owned RAM contract](PORTS/MEMORY.md)
+- [Hardware compatibility map](PORTS/HARDWARE.md)
 
 ## Repository layout
 
