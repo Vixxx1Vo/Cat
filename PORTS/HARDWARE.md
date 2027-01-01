@@ -60,7 +60,9 @@ The resource layer should work through the host filesystem or a board-specific s
 
 Small and old disks are valid resource hosts: a disk capacity of 2 GB or less is not itself a reason to reject Cat. The application must avoid reading the entire disk or all animation assets into RAM; open the selected resource, validate it, stream bounded chunks/rows and handle short reads.
 
-Linux host probing identifies the current working directory's mounted block-device transport when sysfs exposes an unambiguous path, including ATA/SATA, IDE/PATA, SCSI/SAS, NVMe, USB, MMC, virtio and Xen. Overlay, network and synthetic filesystems are classified separately or left UNKNOWN. Capacity and rotational-media flags come from sysfs; latency and throughput are never fabricated. Other operating systems currently return UNKNOWN until native adapters are implemented.\n\nCat does not directly implement universal IDE/SCSI/SATA/SAS/NVMe/USB controllers. Enumeration, DMA, block I/O, filesystem drivers, boot support and power sequencing belong to firmware and the operating system. If the host cannot enumerate a disk, Cat cannot repair that hardware/firmware limitation.
+Linux host probing identifies the current working directory's mounted block-device transport when sysfs exposes an unambiguous path, including ATA/SATA, IDE/PATA, SCSI/SAS, NVMe, USB, MMC, virtio and Xen. Overlay, network and synthetic filesystems are classified separately or left UNKNOWN. Capacity and rotational-media flags come from sysfs; latency and throughput are never fabricated. Other operating systems currently return UNKNOWN until native adapters are implemented.
+
+Cat does not directly implement universal IDE/SCSI/SATA/SAS/NVMe/USB controllers. Enumeration, DMA, block I/O, filesystem drivers, boot support and power sequencing belong to firmware and the operating system. If the host cannot enumerate a disk, Cat cannot repair that hardware/firmware limitation.
 
 ## Runtime resilience requirements
 
