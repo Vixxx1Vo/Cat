@@ -1,58 +1,29 @@
-# Cat in C
+# Cat — C99 port
 
-**Status:** planned reference port.
+**Status:** source present; native build verification pending.
 
-## Intended targets
+## Layout
 
-C is the baseline option for small systems and legacy hardware. Candidate families include AVR 8-bit, 6502, Z80, 8051, PIC, MSP430, ARM Cortex-M, embedded RISC-V, x86 real/protected mode and desktop targets. Each compiler/CPU/OS combination must be recorded and tested independently.
-
-## Toolchains and support packages
-
-- GCC: https://gcc.gnu.org/
-- Clang/LLVM: https://clang.llvm.org/
-- SDCC (8051, Z80 and other small targets): https://sdcc.sourceforge.net/
-- AVR GCC: https://gcc.gnu.org/wiki/avr-gcc
-- cc65 (6502 family): https://cc65.github.io/
-
-Install the matching cross-compiler, assembler, linker and target libraries from the official toolchain distribution or OS package manager. Record exact package names and versions in target-specific instructions.
-
-## Memory
-
-Follow ../MEMORY.md: static const resources in ROM, fixed-width state, caller-owned fixed buffers, and no heap calls in the constrained profile. Use linker maps and stack-usage reports to prove the budget.
-
-## Input/output
-
-Provide a backend for terminal, text video, framebuffer, serial console, LCD or character display. Map available keys/buttons to ../INPUT.md.
-
-No CPU or OS above is supported until a target-specific build and runtime test exists.
-
-
-## Implementation status and target metadata
-
-A C99 reference implementation is present at `src/main.c`; `CMakeLists.txt` provides the build target. Build/runtime verification remains pending. All targets below are candidates, not supported platforms.
-
-| Candidate | ISA / width | Typical environment | Candidate toolchain |
-|---|---|---|---|
-| AVR | AVR 8-bit | bare metal | AVR-GCC |
-| 6502 / 65816 | MOS 8/16-bit | bare metal / vintage OS | cc65 |
-| Z80 | Z80 8-bit | bare metal / CP/M-like systems | SDCC |
-| 8051 | MCS-51 8-bit | bare metal / RTOS | SDCC |
-| ARM Cortex-M | ARM Thumb 32-bit | bare metal / RTOS | Arm GNU Toolchain |
-| RISC-V MCU | RISC-V 32-bit | bare metal / RTOS | RISC-V GNU toolchain |
-| x86 | x86 16/32-bit | DOS / protected-mode OS / desktop | GCC / Clang |
-
-Endianness, ABI, linker script, startup code, SDK and exact compiler version must be specified per concrete target. Do not assign one ABI or byte order to the entire family.
-
-A future implementation must include a real source file, reproducible build command, target-specific input/output backend and memory ledger before its status can advance beyond `PLANNED`. See [the architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
-
-
-## Source status
-
-A C99 reference implementation is planned for `src/main.c`; this file is not present yet. Do not treat this documentation update as a completed port. A real implementation must stream the canonical text/CAT1 resource, provide bounded buffers, and implement best-effort `CRUSH.log` diagnostics. Build and runtime verification must be recorded separately.
-
+- `RES/TEXT/3Df.txt` — full Main animation (standalone copy of the canonical resource).
+- `RES/TEXT/3Df2.txt` — full Mini animation (standalone copy).
+- `RES/WORK/src/main.c` — C99 player; animation data is not embedded in source.
+- `RES/WORK/CMakeLists.txt` — build definition.
+- `RUN/build.sh`, `RUN/run.sh` — build and launch wrappers.
+- `LOGS/CRUSH.log` — reserved per-port diagnostic log location; crash-log wiring will be completed after the log files are added.
 
 ## Build and run
 
-From the repository root: `cmake -S PORTS/C -B build/cat-c`, then `cmake --build build/cat-c`, then `./build/cat-c/cat-c`.
+From this directory:
 
-The default resource is `RES/TEXT/3Df.txt` (Main). Pass `RES/TEXT/3Df2.txt` as the first argument to play Mini. Press Q or Esc to stop. The renderer clips output to detected terminal dimensions, including 10×20 terminals.
+```sh
+sh RUN/build.sh
+sh RUN/run.sh
+```
+
+Requires CMake and a C99 compiler (GCC, Clang or MSVC). The menu selects Main or Mini. Q/Esc exits playback. Output is clipped to the detected terminal dimensions.
+
+## Target boundary
+
+The current source is a general desktop C99 reference, not yet a verified port for AVR, 6502, Z80, 8051, DOS or any other legacy target. Each cross-target requires its own compiler, startup/runtime, terminal or display backend and memory report.
+
+The player streams the selected text file one frame at a time. It does not allocate or embed the complete animation in the executable. See [the common architecture](../ARCHITECTURE.md), [memory rules](../MEMORY.md) and [input model](../INPUT.md).
