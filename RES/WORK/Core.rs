@@ -1,5 +1,8 @@
 #![no_std]
 
+#[cfg(feature = "terminal")]
+extern crate std;
+
 //! Portable animation data and allocation-free row decoding.
 //!
 //! This module has no operating-system or terminal dependency. The text
