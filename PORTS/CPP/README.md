@@ -9,7 +9,7 @@
 - `RES/WORK/src/main.cpp` — C++17 player; no animation frames are embedded in source.
 - `RES/WORK/CMakeLists.txt` — build definition.
 - `RUN/build.sh`, `RUN/run.sh` — build and launch wrappers.
-- `RES/LOGS/latest.log` — reserved per-port diagnostic log location; crash-log wiring will be completed after the log files are added.
+- `RES/LOGS/latest.log` — empty placeholder for the per-port log; you will populate it, and crash hooks are not wired yet.
 
 ## Build and run
 
