@@ -10,6 +10,7 @@ A tiny cross-platform rotating 3D-style ASCII cat for the terminal, written in R
 - [Portable input model](PORTS/INPUT.md)
 - [1 KiB Cat-owned RAM contract](PORTS/MEMORY.md)
 - [Hardware compatibility map](PORTS/HARDWARE.md)
+- [Per-port crash-log contract](PORTS/LOGGING.md)
 
 ## Repository layout
 
@@ -25,12 +26,14 @@ Cat/
 │   ├── Linux/              # Linux launcher
 │   └── BSD/                # BSD launcher
 ├── PORTS/
-│   ├── ASM/                # NASM x86-64 smoke port and ISA roadmap
-│   ├── BASIC/              # QB64-PE reference and dialect roadmap
-│   ├── C/                  # C99 terminal reference
-│   ├── CPP/                # C++17 terminal reference
-│   ├── ESP/                # ESP-family ports (C++, JavaScript) and roadmap
+│   ├── ASM/                # NASM x86-64 port: RES/TEXT, RES/WORK, RUN
+│   ├── BASIC/              # QB64-PE port: RES/TEXT, RES/WORK, RUN
+│   ├── C/                  # C99 port: RES/TEXT, RES/WORK, RUN
+│   ├── CPP/                # C++17 port: RES/TEXT, RES/WORK, RUN
+│   ├── ESP/                # ESP C++/JS ports with separate text resources
 │   ├── RUST/               # Rust architecture and ABI support guide
+│   ├── ARCHITECTURE.md     # shared port structure and data flow
+│   ├── LOGGING.md          # per-port CRUSH.log convention
 │   └── HARDWARE.md         # RAM generations and storage compatibility map
 ├── LICENSE
 └── README.md
@@ -126,7 +129,7 @@ See the [official Rust platform support list](https://doc.rust-lang.org/rustc/pl
 
 The shared packed animation format is [CAT1](PORTS/FORMAT.md). Its no-allocation Rust decoder reads one row into caller-owned storage; the original text files remain editable sources. Regenerate resources with `python3 tools/generate_cat1.py` and verify them with `python3 tools/generate_cat1.py --check`.
 
-The port catalog is maintained in [PORTS/README.md](PORTS/README.md). It documents language-specific toolchains, architecture/ISA, OS or bare-metal environment, ABI, SDK/package installation, input/output backend and verification status.
+The port catalog is maintained in [PORTS/README.md](PORTS/README.md). Concrete ports use a shared `RES/TEXT`, `RES/WORK`, `RUN` layout. Each carries full standalone copies of Main and Mini animation files; CI checks that copies match the canonical root resources. See [port architecture](PORTS/ARCHITECTURE.md) and [crash-log contract](PORTS/LOGGING.md).
 
 The strict core profile has a ceiling of **1024 bytes of Cat-owned RAM**. ESP firmware additionally defines selectable 24 KiB and 1024 KB ceilings; these are budgets, not allocation requests. ROM/Flash/download size is unrestricted. Each language must use a bounded allocation strategy and publish a memory ledger; OS, runtime, terminal and driver allocations are reported separately. See [PORTS/MEMORY.md](PORTS/MEMORY.md).
 
@@ -249,4 +252,4 @@ Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 
 ## Diagnostics and constrained startup
 
-Writable native ports append diagnostics to `CRUSH.log` and use a run marker to detect an unclean previous exit. The browser edition stores the same log text in browser storage and offers an export action because browsers cannot silently write arbitrary files. On small terminals, errors are abbreviated below 50 columns and expanded at 50 columns or wider. ESP32-S3 uses a two-stage Main/Mini then RAM-profile menu; see [INPUT.md](PORTS/INPUT.md). DDR6 and ECC DDR6 are reserved future compatibility targets, not currently supported memory hardware.
+Native port log locations are reserved as `PORTS/<PORT>/LOGS/CRUSH.log`; per-port crash hooks will be wired after the log files are added. ESP32-S3 currently writes to LittleFS `/CRUSH.log`. The browser edition stores log text in browser storage and offers an export action because browsers cannot silently write arbitrary files. Small-terminal clipping is implemented only in the ports that document it. ESP32-S3 uses a two-stage Main/Mini then RAM-profile menu; see [INPUT.md](PORTS/INPUT.md). DDR6 and ECC DDR6 are reserved future compatibility targets, not currently supported memory hardware.
