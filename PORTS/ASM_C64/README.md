@@ -14,6 +14,12 @@ Install cc65 (includes ca65 and cl65), then run:
 
 ```sh
 sh RUN/build.sh
+
+To run it in VICE (requires `x64sc` or `x64`):
+
+```sh
+sh RUN/run.sh
+```
 ```
 
 Output: `build/cat-c64.prg`. Load it in VICE or on a real C64 using a suitable storage device.
