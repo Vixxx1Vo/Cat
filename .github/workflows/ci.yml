@@ -185,6 +185,12 @@ jobs:
           sh -n RUN/BSD/run.sh
           sh -n PORTS/C_Linux/RUN/build.sh
           sh -n PORTS/C_Linux/RUN/run.sh
+          sh -n PORTS/ASM_Linux/RUN/build.sh
+          sh -n PORTS/ASM_Linux/RUN/run.sh
+          sh -n PORTS/ASM_C64/RUN/build.sh
+          sh -n PORTS/ASM_C64/RUN/run.sh
+          sh -n PORTS/Rust_UEFI/RUN/build.sh
+          sh -n PORTS/Rust_UEFI/RUN/run-qemu.sh
 
 
   uefi-application-build:
