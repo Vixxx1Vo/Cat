@@ -139,11 +139,18 @@ jobs:
           ld build/cat-asm.o -o build/cat-asm
           nasm -f elf64 PORTS/ASM_Linux/RES/WORK/x86_64-linux/cat.asm -o build/cat-asm-linux.o
           ld build/cat-asm-linux.o -o build/cat-asm-linux
+      - name: Assemble 8086 DOS COM image
+        run: |
+          sh PORTS/ASM_DOS/RUN/build.sh
+          test -s PORTS/ASM_DOS/build/CAT.COM
+          file PORTS/ASM_DOS/build/CAT.COM
       - name: Check OS-specific QB64 source copies
         run: |
           test -s PORTS/BASIC/RES/WORK/qb64/cat.bas
           test -s PORTS/BASIC_Linux/RES/WORK/qb64/cat.bas
           test -s PORTS/BASIC_Windows/RES/WORK/qb64/cat.bas
+          test -s PORTS/BASIC_Windows95/RES/WORK/cat.bas
+          test -s PORTS/C_OS2/RES/WORK/cat.c
       - name: Build ESP32-S3 StickS3 firmware
         run: |
           python3 -m pip install --user --break-system-packages platformio
@@ -187,6 +194,8 @@ jobs:
           sh -n PORTS/C_Linux/RUN/run.sh
           sh -n PORTS/ASM_Linux/RUN/build.sh
           sh -n PORTS/ASM_Linux/RUN/run.sh
+          sh -n PORTS/ASM_DOS/RUN/build.sh
+          sh -n PORTS/ASM_DOS/RUN/run.sh
           sh -n PORTS/ASM_C64/RUN/build.sh
           sh -n PORTS/ASM_C64/RUN/run.sh
           sh -n PORTS/Rust_UEFI/RUN/build.sh
