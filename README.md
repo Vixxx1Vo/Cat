@@ -337,3 +337,9 @@ Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
 ## Diagnostics and constrained startup
 
 Native port log locations are reserved as `PORTS/<PORT>/RES/LOGS/latest.log`; the directories are reserved with `.gitkeep`; you will add `latest.log`, and crash hooks are not wired yet. ESP32-S3 currently writes to LittleFS `/CRUSH.log`. The browser edition stores log text in browser storage and offers an export action because browsers cannot silently write arbitrary files. Small-terminal clipping is implemented only in the ports that document it. ESP32-S3 uses a two-stage Main/Mini then RAM-profile menu; see [INPUT.md](PORTS/INPUT.md). DDR6 and ECC DDR6 are reserved future compatibility targets, not currently supported memory hardware.
+
+
+### Hardware diagnostics
+
+- `cat --hardware-report` prints available RAM and storage telemetry plus the adaptive Cat budget.
+- `cat --check-cat1 PATH` validates an external packed CAT1 file using bounded buffers without loading the complete resource into RAM. External-file playback is not implemented yet.
