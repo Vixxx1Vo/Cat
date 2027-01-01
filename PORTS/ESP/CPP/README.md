@@ -1,64 +1,48 @@
 # Cat — C++ ESP32-S3 firmware
 
-This is the embedded C++ firmware port. Its first configured board profile is the M5Stack StickS3 (ESP32-S3, Xtensa LX7). It is a standalone Arduino/PlatformIO application; it does not require Bruce Firmware and does not modify the Rust desktop application.
+This is the embedded C++ firmware port. Its configured board profile is M5Stack StickS3 (ESP32-S3, Xtensa LX7). It is a standalone Arduino/PlatformIO application and does not require Bruce Firmware.
 
 ## Source layout
 
-- `RES/WORK/platformio.ini` — PlatformIO environment, board, framework, build flags and libraries.
-- `RES/WORK/src/main.cpp` — firmware lifecycle, streamed frame lookup, bounded row rendering, timing, startup configuration and button handling.
-- `RES/WORK/src/frame_data.hpp` — animation strings embedded in program memory.
-- `RES/TEXT/3Df.txt`, `3Df2.txt` — editable source animation files.
-- `RUN/build.sh`, `RUN/flash.sh` — convenience wrappers for build and upload.
+- `RES/TEXT/3Df.txt` — full Main animation text resource.
+- `RES/TEXT/3Df2.txt` — full Mini animation text resource.
+- `RES/WORK/platformio.ini` — PlatformIO environment and LittleFS asset directory.
+- `RES/WORK/src/main.cpp` — firmware lifecycle, file-backed frame reader, bounded row rendering, menu and button handling.
+- `RUN/build.sh` — compile firmware.
+- `RUN/uploadfs.sh` — upload the two text files into LittleFS.
+- `RUN/flash.sh` — upload firmware and LittleFS assets.
 
-## Toolchain and build
+Animation text is **not embedded in the C++ source**. PlatformIO takes the files from `RES/TEXT` and places them at `/3Df.txt` and `/3Df2.txt` in LittleFS. The firmware reads one frame at a time and uses a 64-byte row buffer.
 
-Install PlatformIO Core from https://platformio.org/install/ and a USB serial driver if the host OS requires one. PlatformIO downloads the Espressif32 platform, Arduino framework and declared libraries from the project configuration.
+## Build and flash
 
-From the repository root:
+Install PlatformIO Core: https://platformio.org/install/
+
+From this directory:
 
 ```sh
-cd PORTS/ESP/CPP/RES/WORK
-pio run -e sticks3
-pio run -e sticks3 -t upload
-pio device monitor -b 115200
+sh RUN/build.sh
+sh RUN/uploadfs.sh
+# Or do both uploads in sequence:
+sh RUN/flash.sh
 ```
 
-The configured environment is `sticks3`, uses `espressif32@6.12.0`, Arduino, and the `esp32-s3-devkitc-1` PlatformIO board definition. The source includes M5Unified. The board definition and M5Unified configuration must be checked against the exact StickS3 hardware revision before flashing.
+The PlatformIO environment is `sticks3`, uses `espressif32@6.12.0`, Arduino, the `esp32-s3-devkitc-1` board definition and M5Unified. Verify the exact StickS3 hardware revision before flashing.
 
 ## Runtime behavior
 
-- `setup()` initializes M5Unified and LittleFS without formatting storage automatically.
-- `readNextFrame()` scans the Flash-resident text resource to locate the requested frame; no 72-entry RAM offset table is kept.
-- `drawFrame()` reads the frame directly from program memory and reuses a 64-byte row buffer.
-- `loop()` processes serial commands and StickS3 buttons, then advances frames every 100 ms.
-- The firmware writes `CRUSH.log` to LittleFS when mounted. A `CAT.RUN` marker lets the next boot record an unclean previous session. If LittleFS is unavailable, persistent logging is reported as unavailable.
+- LittleFS is mounted without automatic formatting.
+- Startup checks `/CAT.RUN` to detect an unclean previous exit.
+- `/CRUSH.log` is written when LittleFS is available.
+- Main/Mini is selected first, then the Cat-owned RAM ceiling (1024 KB or 24 KB).
+- C returns to the preceding selection; Enter confirms; Q exits; R starts after confirmation.
+- StickS3 Button A confirms/starts; Button B goes back.
+- Frame data is streamed from LittleFS; no animation text arrays or full-frame RAM buffer are compiled into the firmware.
 
 ## Memory status
 
-The previous 2048-byte full-frame buffer and 72-entry offset/length arrays have been removed from the current source. Cat's explicit row scratch is 64 bytes. This is a design improvement, not proof that the complete firmware uses 24 KiB or less.
+The explicit Cat-owned row scratch is 64 bytes, but this is **not** a measurement of total firmware RAM. Arduino, M5Unified, ESP-IDF/FreeRTOS, filesystem, display driver, stack and framework allocations must be reported separately. The 24 KiB profile is a target ceiling, not yet physically measured on StickS3. The strict 1 KiB core profile is not claimed.
 
-The 24 KiB profile is a selectable Cat-owned RAM ceiling; the 1024 KB profile is a larger ceiling, not a request to allocate 1 MiB. Both require measurement on the physical StickS3. M5Unified, Arduino, ESP-IDF/FreeRTOS, display-driver and filesystem allocations must be reported separately. The strict 1 KiB core profile is not claimed for this firmware.
+## Verification
 
-`readNextFrame()` advances from the current Flash offset and caches the resource length, avoiding a 72-entry RAM index. This trades a small amount of sequential scanning for a bounded working set. Measure timing and stack high-water mark on-device before claiming the profile is verified.
-
-## Controls
-
-- Startup stage 1: `0 Main` / `1 Mini`.
-- Startup stage 2: `0 1024 KB` / `1 24 KB` Cat RAM ceiling.
-- `C`: change Main/Mini while in stage 1; go back to the preceding stage from stage 2 or READY.
-- `Enter`: confirm current stage.
-- `Q`: quit and clear the run marker.
-- `R`: start only after both stages are confirmed.
-- Serial accepts literal C, Enter, Q, R and 0/1. StickS3 Button A maps to Enter/start; Button B maps to C/back.
-
-The footer is a solid inverse-color strip. The renderer clips rows to the display width; Mini is preferred for a 10×20 text area.
-## Verification status
-
-- Source and PlatformIO environment are present.
-- The configured target is ESP32-S3 / Xtensa.
-- Physical board validation, display fit, button behavior and measured RAM use must be recorded separately.
-- No other ESP SoC is claimed as supported by this environment.
-- This is not a Bruce-integrated build.
-
-See [the ESP family inventory](../../README.md), [CAT1 format](../../../FORMAT.md), and [input model](../../../INPUT.md).
-
+Source and PlatformIO configuration are present. CI compilation is not physical validation. Record actual StickS3 display fit, buttons, filesystem read behavior, peak heap/stack and reset diagnostics before marking this port hardware-tested.
