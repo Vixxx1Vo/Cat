@@ -44,3 +44,8 @@ No C implementation source or target-specific build configuration is currently p
 Endianness, ABI, linker script, startup code, SDK and exact compiler version must be specified per concrete target. Do not assign one ABI or byte order to the entire family.
 
 A future implementation must include a real source file, reproducible build command, target-specific input/output backend and memory ledger before its status can advance beyond `PLANNED`. See [the architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
+
+
+## Source status
+
+A C99 reference implementation is planned for `src/main.c`; this file is not present yet. Do not treat this documentation update as a completed port. A real implementation must stream the canonical text/CAT1 resource, provide bounded buffers, and implement best-effort `CRUSH.log` diagnostics. Build and runtime verification must be recorded separately.
