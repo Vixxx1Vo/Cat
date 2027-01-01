@@ -16,6 +16,10 @@ Editable animation text
                                       +--> future embedded/legacy decoders
 
 Frontends:
+  PORTS/C/src/main.c               C99 terminal reference
+  PORTS/CPP/src/main.cpp           C++17 terminal reference
+  PORTS/ASM/x86_64-linux/cat.asm   NASM Linux x86-64 smoke port
+  PORTS/BASIC/qb64/cat.bas         QB64-PE reference
   RES/WORK/Script.rs                 Rust + std + crossterm terminal
   PORTS/ESP/CPP/.../main.cpp         Arduino + M5Unified display/buttons
   PORTS/ESP/JS/.../cat.js            Browser DOM + keyboard
