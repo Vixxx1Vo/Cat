@@ -1,6 +1,6 @@
-# Cat 🐈
+# Cat-PORTS 🐈
 
-A tiny cross-platform rotating 3D-style ASCII cat. **Rust is the primary language and reference implementation**; platform-specific ports preserve the same animation format and behavior where Rust cannot target the machine directly.
+A compatibility laboratory and collection of independent ports for the rotating ASCII cat. **Vanilla-Cat is the separate primary desktop project** for Windows, Linux, BSD and macOS; this repository is reserved for experimental, legacy, firmware and embedded ports.
 
 ## Documentation
 
@@ -56,7 +56,7 @@ Cat-PORTS/
 - A `no_std` animation core that has no dependency on `std`, `crossterm`, heap allocation or an operating system.
 - Optional terminal frontend: `crossterm` is enabled only by the default `terminal` feature.
 - Bare-metal core checks for ARM Cortex-M, RISC-V and freestanding x86_64 targets in CI.
-- Broad target coverage across Windows, macOS, Linux and BSD-family operating systems.
+- Broad experimental target coverage across legacy, embedded and firmware environments; the four primary desktop OS families are developed in Vanilla-Cat.
 - Supports multiple CPU families where Rust provides a usable `std` target, including x86, x86_64, ARM/ARM64, RISC-V, PowerPC, LoongArch, s390x and SPARC.
 - Choose the main cat with `0` or the mini/widget mode with `1` before the animation appears; `Q` quits. The `--main` and `--mini` arguments can select a mode directly.
 - Press `Q` or `Esc` to quit.
