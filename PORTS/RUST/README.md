@@ -65,7 +65,7 @@ To list targets by architecture prefix:
 rustc --print target-list | sort
 ```
 
-The compiler's built-in list is the discovery source; the official platform-support page supplies tier and standard-library guarantees. The CI matrix is a maintained selection, not the complete compiler target list. Tier 3 targets without downloadable standard-library components need custom target specifications, nightly `build-std`, or target-specific toolchains; they are not silently treated as stable supported builds.
+The compiler's built-in list is the discovery source; the official platform-support page supplies tier and standard-library guarantees. The stable CI matrix is a maintained selection, not the complete compiler target list. A separate scheduled/manual [experimental target sweep](../../.github/workflows/experimental-targets.yml) probes additional Tier 3 and legacy targets using nightly `build-std=core`, including older ARM generations, big-endian ARM/AArch64, SPARC, additional RISC-V, UEFI, WebAssembly, GPU and ESP Xtensa targets. It is explicitly experimental: targets can fail because the upstream compiler lacks a backend, target specification, or required toolchain. A successful core probe still does not prove a frontend, linker, or runtime works.
 
 ## Official references
 
