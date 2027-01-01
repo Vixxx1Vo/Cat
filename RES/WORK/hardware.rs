@@ -322,7 +322,30 @@ impl PackedFileIndex {
         Ok(result)
     }
 
-    pub const fn file_len(&self) -> u64 { self.file_len }
+    pub const fn file_len(&self) -> u64 {
+        self.file_len
+    }
+
+    pub fn frame_height<R: ReadAt>(
+        &self,
+        reader: &mut R,
+        cache: &mut [u8],
+        frame_index: usize,
+    ) -> Result<usize, StorageError> {
+        if frame_index >= MAX_INDEXED_FRAMES || cache.is_empty() {
+            return Err(StorageError::InvalidFormat);
+        }
+        let mut cache_start = u64::MAX;
+        let mut cache_len = 0usize;
+        cached_byte(
+            reader,
+            cache,
+            &mut cache_start,
+            &mut cache_len,
+            self.frame_offsets[frame_index] as u64,
+        )
+        .map(|height| height as usize)
+    }
 
     /// Decodes one requested row from external storage into caller-owned memory.
     /// The caller reuses both the I/O cache and row buffer between calls.
