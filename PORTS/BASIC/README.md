@@ -8,7 +8,7 @@ BASIC dialects are not source-compatible. Every dialect/machine combination must
 - `RES/TEXT/3Df2.txt` — full Mini animation resource.
 - `RES/WORK/qb64/cat.bas` — QB64-PE player; frames are loaded from external files.
 - `RUN/run.sh` — launch using `qb64pe` or `qb64`.
-- `LOGS/CRUSH.log` — reserved per-port diagnostic log location; crash-log wiring will follow when the log files are supplied.
+- `RES/LOGS/latest.log` — reserved per-port diagnostic log location; crash-log wiring will follow when the log files are supplied.
 
 From this directory:
 
