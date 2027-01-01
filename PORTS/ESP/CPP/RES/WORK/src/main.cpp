@@ -1,111 +1,203 @@
 #include <Arduino.h>
-// Standalone Arduino/M5Unified frontend for the StickS3 ESP32-S3 profile.
-// This prototype currently uses text frames and exceeds Cat's 1 KiB RAM cap.
 #include <M5Unified.h>
+#include <LittleFS.h>
 #include <cstring>
 #include "frame_data.hpp"
 
+// ESP32-S3 / StickS3: Flash-streamed frames, one bounded row buffer.
+// The 24 KiB profile is a Cat-owned RAM ceiling, not a heap allocation.
 namespace {
-// All symbols in this namespace are private to this translation unit.
 constexpr uint32_t FRAME_MS = 100;
-constexpr const char* SEP = "\n---FRAME---\n";
-constexpr size_t SEP_LEN = 12;
-const char* activeData = cat_data::MAIN_FRAMES;
-size_t frameOffsets[72];
-size_t frameLengths[72];
-size_t frameCount = 0;
+constexpr char SEP[] = "\n---FRAME---\n";
+constexpr size_t SEP_LEN = sizeof(SEP) - 1;
+enum class Stage : uint8_t { MODE, RAM, READY, RUNNING, EXIT };
+Stage stage = Stage::MODE;
+uint8_t modeChoice = 0; // 0 Main, 1 Mini
+uint8_t ramChoice = 1;  // 0 = 1024 KB ceiling, 1 = 24 KB ceiling
 size_t frameIndex = 0;
-bool miniMode = false;
+uint32_t lastFrame = 0;
+bool fsReady = false;
+char rowBuffer[64];
 
-// Scan the PROGMEM text resource once and build per-frame byte ranges.
-// The two size_t tables consume RAM and are part of Cat-owned memory.
-bool indexFrames(const char* data) {
+void appendLog(const char* message) {
+  if (!fsReady) return;
+  File f = LittleFS.open("/CRUSH.log", "a");
+  if (!f) return;
+  if (f.size() > 4096) {
+    f.close(); LittleFS.remove("/CRUSH.log");
+    f = LittleFS.open("/CRUSH.log", "w");
+  }
+  if (f) { f.println(message); f.close(); }
+}
+
+void startupCrashCheck() {
+  if (!fsReady) return;
+  if (LittleFS.exists("/CAT.RUN")) {
+    appendLog("Previous session ended unexpectedly.");
+    String reason = ESP.getResetReason();
+    appendLog(reason.c_str());
+    LittleFS.remove("/CAT.RUN");
+  }
+  File marker = LittleFS.open("/CAT.RUN", "w");
+  if (marker) { marker.println("running"); marker.close(); }
+}
+
+bool findFrame(const char* data, size_t wanted, size_t& begin, size_t& length) {
   const size_t total = strlen_P(data);
-  size_t start = 0;
-  frameCount = 0;
+  size_t start = 0, found = 0;
   for (size_t i = 0; i + SEP_LEN <= total; ++i) {
     bool match = true;
     for (size_t j = 0; j < SEP_LEN; ++j) {
-      if (pgm_read_byte(data + i + j) != SEP[j]) { match = false; break; }
+      if ((char)pgm_read_byte(data + i + j) != SEP[j]) { match = false; break; }
     }
-    if (match) {
-      if (frameCount >= 72) return false;
-      frameOffsets[frameCount] = start;
-      frameLengths[frameCount] = i - start;
-      ++frameCount;
-      i += SEP_LEN - 1;
-      start = i + 1;
-    }
+    if (!match) continue;
+    if (found == wanted) { begin = start; length = i - start; return true; }
+    ++found; i += SEP_LEN - 1; start = i + 1;
   }
   size_t end = total;
   while (end > start && (pgm_read_byte(data + end - 1) == '\n' || pgm_read_byte(data + end - 1) == '\r')) --end;
-  if (frameCount < 72 && end >= start) {
-    frameOffsets[frameCount] = start;
-    frameLengths[frameCount] = end - start;
-    ++frameCount;
-  }
-  return frameCount == 72;
+  if (found == wanted && end >= start) { begin = start; length = end - start; return true; }
+  return false;
 }
 
-// Copy and render the current complete frame. The 2048-byte static buffer
-// is intentionally documented as a prototype limitation: it alone exceeds
-// the shared 1024-byte Cat-owned RAM budget.
-void drawFrame() {
-  const size_t len = frameLengths[frameIndex];
-  static char buffer[2048];
-  const size_t copyLen = min(len, sizeof(buffer) - 1);
-  for (size_t i = 0; i < copyLen; ++i) buffer[i] = (char)pgm_read_byte(activeData + frameOffsets[frameIndex] + i);
-  buffer[copyLen] = '\0';
+void footer() {
+  const int y = M5.Display.height() - 13;
+  M5.Display.fillRect(0, y, M5.Display.width(), 13, TFT_WHITE);
+  M5.Display.setTextColor(TFT_BLACK, TFT_WHITE);
+  M5.Display.setCursor(1, y + 2);
+  M5.Display.print(" C   ENTER   Q   R ");
+  M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
+}
+
+void renderMenu() {
   M5.Display.fillScreen(TFT_BLACK);
   M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
-  M5.Display.setTextSize(0.5f);
-  M5.Display.setTextFont(1);
   M5.Display.setCursor(0, 0);
-  M5.Display.print(buffer);
-  M5.Display.setCursor(0, M5.Display.height() - 12);
-  M5.Display.printf("%s %02u/72  A:mode B:quit", miniMode ? "MINI" : "CAT", (unsigned)(frameIndex + 1));
+  M5.Display.println("CAT / StickS3");
+  if (stage == Stage::MODE) {
+    M5.Display.println("ANIMATION");
+    M5.Display.printf("%c 0 - Main\n", modeChoice == 0 ? '>' : ' ');
+    M5.Display.printf("%c 1 - Mini\n", modeChoice == 1 ? '>' : ' ');
+    M5.Display.println("Enter: confirm");
+  } else if (stage == Stage::RAM) {
+    M5.Display.println("CAT RAM CEILING");
+    M5.Display.printf("%c 0 - 1024 KB\n", ramChoice == 0 ? '>' : ' ');
+    M5.Display.printf("%c 1 - 24 KB\n", ramChoice == 1 ? '>' : ' ');
+    M5.Display.println("Enter: confirm");
+  } else if (stage == Stage::READY) {
+    M5.Display.println("READY TO RUN");
+    M5.Display.printf("Mode: %s\n", modeChoice ? "Mini" : "Main");
+    M5.Display.printf("RAM: %s\n", ramChoice ? "24 KB" : "1024 KB");
+    M5.Display.println("R / Enter: run");
+  }
+  footer();
+}
+
+void changeChoice() {
+  if (stage == Stage::MODE) modeChoice ^= 1;
+  else if (stage == Stage::RAM) ramChoice ^= 1;
+  else if (stage == Stage::READY) stage = Stage::RAM;
+  renderMenu();
+}
+void confirmStage() {
+  if (stage == Stage::MODE) stage = Stage::RAM;
+  else if (stage == Stage::RAM) stage = Stage::READY;
+  else if (stage == Stage::READY) stage = Stage::RUNNING;
+  renderMenu();
+}
+void handleCommand(char c) {
+  if (c == 'q' || c == 'Q') {
+    stage = Stage::EXIT;
+    if (fsReady) LittleFS.remove("/CAT.RUN");
+  } else if (c == 'c' || c == 'C') changeChoice();
+  else if (c == '\r' || c == '\n') confirmStage();
+  else if (c == 'r' || c == 'R') {
+    if (stage == Stage::READY) stage = Stage::RUNNING;
+  } else if (c == '0' || c == '1') {
+    if (stage == Stage::MODE) modeChoice = (uint8_t)(c - '0');
+    else if (stage == Stage::RAM) ramChoice = (uint8_t)(c - '0');
+    renderMenu();
+  }
+}
+
+void drawFrame() {
+  const char* activeData = modeChoice ? cat_data::MINI_FRAMES : cat_data::MAIN_FRAMES;
+  size_t begin = 0, length = 0;
+  if (!findFrame(activeData, frameIndex, begin, length)) {
+    appendLog("ERR_FRAME_INDEX: unable to locate requested animation frame");
+    M5.Display.fillScreen(TFT_BLACK);
+    M5.Display.setCursor(0, 0);
+    if (M5.Display.width() / 6 >= 50) M5.Display.println("ERR_FRAME_INDEX: invalid resource or truncated frame table");
+    else M5.Display.println("ERR_FRAME_INDEX");
+    return;
+  }
+  M5.Display.fillScreen(TFT_BLACK);
+  M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
+  M5.Display.setTextSize(1);
+  const size_t maxCols = (size_t)(M5.Display.width() / 6);
+  size_t used = 0, col = 0;
+  int y = 0;
+  for (size_t i = 0; i < length; ++i) {
+    const char ch = (char)pgm_read_byte(activeData + begin + i);
+    if (ch == '\r') continue;
+    if (ch == '\n') {
+      rowBuffer[used] = '\0';
+      M5.Display.setCursor(0, y);
+      M5.Display.print(rowBuffer);
+      y += 9; used = 0; col = 0;
+      if (y >= M5.Display.height() - 14) break;
+    } else if (col < maxCols && used < sizeof(rowBuffer) - 1) {
+      rowBuffer[used++] = ch; ++col;
+    }
+  }
+  rowBuffer[used] = '\0';
+  if (used && y < M5.Display.height() - 14) {
+    M5.Display.setCursor(0, y); M5.Display.print(rowBuffer);
+  }
+  footer();
+}
+
+void startPlayback() {
+  stage = Stage::RUNNING;
+  frameIndex = 0;
+  lastFrame = millis();
+  M5.Display.fillScreen(TFT_BLACK);
 }
 }
 
-// Arduino entry point: initialize M5Unified/display and index main frames.
 void setup() {
   auto cfg = M5.config();
   M5.begin(cfg);
   M5.Display.setRotation(1);
   M5.Display.setTextWrap(false);
-  M5.Display.fillScreen(TFT_BLACK);
-  M5.Display.setTextColor(TFT_WHITE);
-  M5.Display.println("CAT / ESP32-S3");
-  M5.Display.println("A: switch mode");
-  M5.Display.println("B: exit");
-  activeData = cat_data::MAIN_FRAMES;
-  if (!indexFrames(activeData)) M5.Display.println("Frame data error");
+  fsReady = LittleFS.begin(false);
+  if (!fsReady) Serial.println("CRUSH.log unavailable: LittleFS is not mounted.");
+  startupCrashCheck();
+  Serial.println("Commands: C, Enter, Q, R; 0/1 choose current option.");
+  renderMenu();
 }
 
-// Arduino event loop: poll buttons and advance/render at 10 frames per second.
 void loop() {
   M5.update();
-  if (M5.BtnB.wasPressed()) {
+  if (M5.BtnB.wasPressed()) handleCommand('C');
+  if (M5.BtnA.wasPressed()) {
+    if (stage == Stage::READY) startPlayback();
+    else handleCommand('\n');
+  }
+  while (Serial.available()) handleCommand((char)Serial.read());
+  if (stage == Stage::EXIT) {
     M5.Display.fillScreen(TFT_BLACK);
     M5.Display.setCursor(0, 0);
     M5.Display.println("CAT stopped");
-    while (true) delay(1000);
+    delay(500);
+    return;
   }
-  if (M5.BtnA.wasPressed()) {
-    miniMode = !miniMode;
-    activeData = miniMode ? cat_data::MINI_FRAMES : cat_data::MAIN_FRAMES;
-    frameIndex = 0;
-    if (!indexFrames(activeData)) {
-      M5.Display.fillScreen(TFT_BLACK);
-      M5.Display.println("Frame data error");
-      delay(1000);
+  if (stage == Stage::RUNNING) {
+    const uint32_t now = millis();
+    if (now - lastFrame >= FRAME_MS) {
+      lastFrame = now;
+      drawFrame();
+      frameIndex = (frameIndex + 1) % 72;
     }
-  }
-  static uint32_t lastFrame = 0;
-  const uint32_t now = millis();
-  if (now - lastFrame >= FRAME_MS) {
-    lastFrame = now;
-    drawFrame();
-    frameIndex = (frameIndex + 1) % frameCount;
   }
 }
