@@ -1,7 +1,7 @@
 # Cat — BASIC / Windows 95 DOS environment
 
 **Port ID:** `BASIC_Windows95`  
-**Language:** Microsoft/QBASIC-compatible BASIC (QBASIC 4.5 syntax)  
+**Language:** Microsoft/QBASIC-compatible BASIC (QBASIC 1.1 or compatible 16-bit QBASIC syntax)  
 **Execution environment:** Windows 95 DOS prompt / MS-DOS virtual machine  
 **Initial CPU target:** 16-bit x86 (8086 instruction baseline for the interpreter environment; Windows 95 itself requires a 386-class CPU)  
 **Status:** source present; interpreter/runtime verification pending.
@@ -22,7 +22,7 @@ Copy `RES/WORK/cat.bas` and the QBASIC interpreter to the same directory, then r
 qbasic /run cat.bas
 ```
 
-Or launch `RUN\\run.bat` after placing `QBASIC.EXE` on PATH.
+From the port directory in the Windows 95 DOS prompt, run `RUN\\run.bat` after placing `QBASIC.EXE` on PATH.
 
 ## Compatibility boundary
 
