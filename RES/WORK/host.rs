@@ -3,6 +3,8 @@
 //! raw controller commands.
 
 use crate::hardware::{EccState, MemoryKind, MemoryModuleFormFactor, MemoryModuleInfo, MemoryPressure, MemorySnapshot, StorageSnapshot};
+use std::string::String;
+use std::vec::Vec;
 
 
 /// Parses SMBIOS Type 17 (Memory Device) records. The table is firmware-provided
@@ -246,12 +248,6 @@ pub fn memory_snapshot() -> MemorySnapshot {
     MemorySnapshot::unknown()
 }
 
-/// No transport is reported until a platform adapter can identify the backing
-/// device without guessing from its connector or form factor.
-pub fn storage_snapshot() -> StorageSnapshot {
-    StorageSnapshot::unknown()
-}
-
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
     #[test]
@@ -422,7 +418,7 @@ pub fn storage_snapshot_for(_path: impl AsRef<std::path::Path>) -> StorageSnapsh
 #[cfg(not(target_os = "linux"))]
 pub fn storage_snapshot() -> StorageSnapshot { StorageSnapshot::unknown() }
 
-/// Seek-based host file adapter for the no_std ReadAt contract.
+/// Positional host file adapter for the no_std ReadAt contract.
 /// Caller-owned buffers are used; no read-ahead or heap cache is added.
 pub struct FileReadAt { file: std::fs::File }
 
