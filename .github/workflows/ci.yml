@@ -138,6 +138,36 @@ jobs:
           ~/.local/bin/pio run -e sticks3
 
 
+
+  os-specific-c-ports:
+    name: C99 / ${{ matrix.port }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, port: C_Linux, build: "sh PORTS/C_Linux/RUN/build.sh" }
+          - { os: windows-latest, port: C_Windows, build: "powershell -NoProfile -ExecutionPolicy Bypass -File PORTS/C_Windows/RUN/build.ps1" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify standalone animation assets
+        run: python tools/check_port_assets.py
+      - name: Build OS-specific C99 port
+        shell: bash
+        run: ${{ matrix.build }}
+
+  launcher-syntax:
+    name: Launcher syntax checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate POSIX launcher scripts
+        run: |
+          sh -n RUN/Linux/run.sh
+          sh -n RUN/BSD/run.sh
+          sh -n PORTS/C_Linux/RUN/build.sh
+          sh -n PORTS/C_Linux/RUN/run.sh
+
   no-std-core:
     name: no_std core / ${{ matrix.target }}
     runs-on: ubuntu-latest
