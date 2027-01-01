@@ -9,14 +9,15 @@ Every port is independently selectable. A user should be able to identify the la
 - [Input model](INPUT.md) — logical controls and platform mappings.
 - [Hardware compatibility: RAM generations and storage](HARDWARE.md) — legacy to future memory classes, storage buses and host-driver boundaries.
 - [Memory contract](MEMORY.md) — 1024-byte core ceiling plus the ESP-specific 24 KiB and 1024 KB profiles and evidence requirements.
+- [Crash-log contract](LOGGING.md) — reserved per-port log paths and platform-specific logging behavior.
 
 ## Port families and current status
 
 - **Rust** — implemented desktop terminal frontend and allocation-free `no_std` core: [RUST/](RUST/README.md).
-- **C** — C99 reference source present, build verification pending for embedded, legacy and desktop targets: [C/](C/README.md).
-- **C++** — generic terminal reference source present, build verification pending; ESP32-S3 firmware exists separately: [CPP/](CPP/README.md).
-- **Assembly** — NASM Linux x86-64 smoke source present; other ISAs planned: [ASM/](ASM/README.md).
-- **BASIC** — QB64-PE reference source present; historical dialects remain planned: [BASIC/](BASIC/README.md).
+- **C** — C99 desktop reference with independent Main/Mini text resources and RES/WORK/RUN layout: [C/](C/README.md).
+- **C++** — C++17 desktop reference with independent resources; ESP32-S3 firmware uses LittleFS resources separately: [CPP/](CPP/README.md).
+- **Assembly** — NASM Linux x86-64 resource-streaming smoke source present; other ISAs planned: [ASM/](ASM/README.md).
+- **BASIC** — QB64-PE file-backed player present; historical dialects remain planned: [BASIC/](BASIC/README.md).
 - **Espressif** — ESP32-S3 C++ prototype and browser JS edition, with other SoCs on the roadmap: [ESP/](ESP/README.md).
 
 ## Required metadata for every concrete port
