@@ -82,10 +82,11 @@ jobs:
           - { os: ubuntu-latest, target: i586-unknown-netbsd }
 
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Download source archive (SHA-256 repository compatible)
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
 
       - name: Install Rust and target
         uses: dtolnay/rust-toolchain@stable
@@ -115,10 +116,11 @@ jobs:
     name: C / C++ / NASM / ESP32-S3 port builds
     runs-on: ubuntu-latest
     steps:
-      - name: Check out source
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Download source archive (SHA-256 repository compatible)
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
       - name: Verify standalone animation assets
         run: python3 tools/check_port_assets.py
       - name: Install NASM
@@ -176,7 +178,11 @@ jobs:
           - { os: ubuntu-latest, port: CPP_Linux, build: "sh PORTS/CPP_Linux/RUN/build.sh" }
           - { os: windows-latest, port: CPP_Windows, build: "powershell -NoProfile -ExecutionPolicy Bypass -File PORTS/CPP_Windows/RUN/build.ps1" }
     steps:
-      - uses: actions/checkout@v4
+      - name: Download source archive (SHA-256 repository compatible)
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
@@ -190,7 +196,11 @@ jobs:
     name: Launcher syntax checks
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download source archive (SHA-256 repository compatible)
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
       - name: Validate POSIX launcher scripts
         run: |
           sh -n RUN/Linux/run.sh
@@ -212,7 +222,11 @@ jobs:
     name: Rust UEFI x86_64 PE/COFF build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download source archive (SHA-256 repository compatible)
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-unknown-uefi
@@ -228,7 +242,11 @@ jobs:
     name: ca65 / Commodore 64 PRG build
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Download source archive (SHA-256 repository compatible)
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
       - name: Install cc65
         run: |
           sudo apt-get update
@@ -282,9 +300,11 @@ jobs:
           - x86_64-unknown-linux-none
           - nvptx64-nvidia-cuda
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
+      - name: Download source archive (SHA-256 repository compatible)
+        shell: bash
+        run: |
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
+          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
