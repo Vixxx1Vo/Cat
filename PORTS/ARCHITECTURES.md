@@ -89,3 +89,25 @@ A cargo check is not a link test. A linked binary is not a runtime test. A QEMU 
 ## Implementation boundary
 
 The Rust no_std core is portable logic, not a universal bootable binary. Every bare-metal, BIOS, UEFI, RTOS and MCU environment needs its own startup/entry layer, memory map, output backend, timer and input implementation. For targets without Rust support, native ports must preserve the CAT1 resource format and common behavior contract.
+
+
+## Rust target additions verified against the current upstream platform table
+
+The upstream Rust platform table is a moving target list, not a promise that Cat itself works on every entry. The following candidates were missing from earlier project inventories and should be tracked explicitly:
+
+### Additional desktop/server OS and ABI targets
+- Windows: `aarch64-pc-windows-gnullvm`, `x86_64-pc-windows-gnullvm`, `i686-pc-windows-gnullvm`, and `arm64ec-pc-windows-msvc` (Arm64EC is a distinct Windows ABI, not a synonym for ordinary AArch64).
+- Linux: `i586-unknown-linux-gnu`, `i586-unknown-linux-musl`, `loongarch64-unknown-linux-musl`, `powerpc64-unknown-linux-musl`, `powerpc64le-unknown-linux-musl`, and `riscv64a23-unknown-linux-gnu` (the latter requires newer kernel/glibc baselines than generic RV64GC).
+- BSD: `i686-unknown-freebsd` and `aarch64-unknown-freebsd` are Tier 2; `aarch64-unknown-netbsd`, `aarch64-unknown-openbsd`, `armv6-unknown-freebsd`, `armv7-unknown-freebsd`, `armv6-unknown-netbsd-eabihf`, and `armv7-unknown-netbsd-eabihf` are Tier 3 candidates and need explicit toolchain/runtime validation.
+- Solaris/illumos: `x86_64-pc-solaris`, `sparcv9-sun-solaris`, `x86_64-unknown-illumos`, and the Tier 3 `aarch64-unknown-illumos`.
+- Other OS families: `x86_64-unknown-redox`, `aarch64-unknown-redox`, `x86_64-unknown-fuchsia`, `aarch64-unknown-fuchsia`, `aarch64-unknown-qnx`, `aarch64-unknown-nto-qnx710`, `aarch64-wrs-vxworks`, `aarch64-unknown-nuttx`, and `armv7a-nuttx-eabihf`.
+
+### Additional firmware and freestanding targets
+- Rust UEFI targets: `i686-unknown-uefi`, `x86_64-unknown-uefi`, `aarch64-unknown-uefi`. These produce UEFI-oriented PE/COFF output; the Cat firmware entry point, protocol usage and image loading still need a separate firmware port and runtime tests.
+- `arm64ec-pc-windows-msvc` is a Windows hybrid ABI target; do not treat it as generic ARM64.
+- Apple platform targets now include additional iOS/tvOS/watchOS/visionOS and simulator variants. They are separate application SDK targets, not additions to the desktop macOS launcher.
+- WASI Preview 3 (`wasm32-wasip3`) and threaded WASI Preview 1 (`wasm32-wasip1-threads`) are separate runtime profiles. The browser JavaScript port is not a WASI binary.
+
+The official Rust table distinguishes Tier 1, Tier 2 and Tier 3. Tier 1 is continuously built and tested by Rust; Tier 2 is built but not necessarily tested; Tier 3 may lack official prebuilt components. Cat CI should only add a target to the stable matrix when the required component is installable and the project has a compatible linker/sysroot. Tier 3 targets belong in an experimental workflow until that is proven.
+
+Reference: https://doc.rust-lang.org/rustc/platform-support.html (checked 2027-01-01).
