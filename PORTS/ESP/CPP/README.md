@@ -27,31 +27,31 @@ The configured environment is `sticks3`, uses `espressif32@6.12.0`, Arduino, and
 
 ## Runtime behavior
 
-- `setup()` initializes M5Unified, rotates the display, configures text rendering and indexes the main animation.
-- `findFrame()` scans the Flash-resident text resource to locate one requested frame without retaining a 72-entry RAM index.
-- `drawFrame()` reads the selected frame directly from program memory and reuses a 64-byte row buffer.
-- `loop()` polls M5Unified buttons and serial commands; Button A confirms/starts, Button B maps to C/back, and frames advance every 100 ms.
-- Animation resources are compiled into program memory; no runtime network or filesystem access is used.
+- `setup()` initializes M5Unified and LittleFS without formatting storage automatically.
+- `findFrame()` scans the Flash-resident text resource to locate the requested frame; no 72-entry RAM offset table is kept.
+- `drawFrame()` reads the frame directly from program memory and reuses a 64-byte row buffer.
+- `loop()` processes serial commands and StickS3 buttons, then advances frames every 100 ms.
+- The firmware writes `CRUSH.log` to LittleFS when mounted. A `CAT.RUN` marker lets the next boot record an unclean previous session. If LittleFS is unavailable, persistent logging is reported as unavailable.
 
-## Memory status — important
+## Memory status
 
-**1 KiB Cat-owned RAM status: NOT COMPLIANT / UNMEASURED.** The current implementation is a functional prototype, not the constrained-memory implementation.
+The previous 2048-byte full-frame buffer and 72-entry offset/length arrays have been removed from the current source. Cat's explicit row scratch is 64 bytes. This is a design improvement, not proof that the complete firmware uses 24 KiB or less.
 
-The source currently declares:
-- `frameOffsets[72]` and `frameLengths[72]` as arrays of `size_t` (typically 576 bytes combined on a 32-bit ESP32-S3);
-- a static `buffer[2048]` in `drawFrame()`;
-- additional counters, flags and framework/display state.
+The 24 KiB profile is a selectable Cat-owned RAM ceiling; the 1024 KB profile is a larger ceiling, not a request to allocate 1 MiB. Both require measurement on the physical StickS3. M5Unified, Arduino, ESP-IDF/FreeRTOS, display-driver and filesystem allocations must be reported separately. The strict 1 KiB core profile is not claimed for this firmware.
 
-The two arrays plus the 2048-byte render buffer alone exceed the 1024-byte Cat-owned RAM ceiling. M5Unified, Arduino, ESP-IDF/FreeRTOS and display-driver allocations are additional external runtime costs and must be reported separately.
-
-Do not describe this firmware as 1 KiB compliant. A future constrained implementation should use CAT1 resources, stream/decode one row at a time, remove the per-frame offset tables where possible, and publish a linker-map plus stack-usage ledger. See [the shared memory contract](../../../MEMORY.md).
+`findFrame()` rescans Flash on each frame to save RAM; this trades CPU time for a smaller Cat-owned working set. Measure timing and stack high-water mark on-device before claiming the profile is verified.
 
 ## Controls
 
-- Button A: switch between main and mini animation.
-- Button B: stop playback.
-- The actual board button mapping must be checked on the physical StickS3.
+- Startup stage 1: `0 Main` / `1 Mini`.
+- Startup stage 2: `0 1024 KB` / `1 24 KB` Cat RAM ceiling.
+- `C`: change Main/Mini while in stage 1; go back to the preceding stage from stage 2 or READY.
+- `Enter`: confirm current stage.
+- `Q`: quit and clear the run marker.
+- `R`: start only after both stages are confirmed.
+- Serial accepts literal C, Enter, Q, R and 0/1. StickS3 Button A maps to Enter/start; Button B maps to C/back.
 
+The footer is a solid inverse-color strip. The renderer clips rows to the display width; Mini is preferred for a 10×20 text area.
 ## Verification status
 
 - Source and PlatformIO environment are present.
