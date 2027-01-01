@@ -32,3 +32,8 @@ A concrete port must identify the exact CPU model and instruction set (including
 - RISC-V: specify XLEN and required extensions such as `I`, `M`, `A`, `C`, and ABI.
 
 Until those artifacts and a reproducible test exist, status remains `PLANNED`. See [architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
+
+
+## Source status
+
+No assembly source is currently present. Assembly remains per-ISA work; a real port must identify the exact CPU, assembler, object format, ABI, memory map and runtime entry point. Persistent `CRUSH.log` support is only possible where a writable filesystem or firmware storage API exists.
