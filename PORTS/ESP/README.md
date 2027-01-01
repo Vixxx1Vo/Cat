@@ -56,7 +56,7 @@ Only claim the highest level supported by recorded evidence. Cross-compilation i
 
 ## Memory and controls
 
-All constrained embedded implementations must follow the [shared 1 KiB RAM contract](../MEMORY.md). Animation assets should remain in Flash/ROM; decode incrementally, reuse bounded scratch storage and avoid heap allocation. Framework, RTOS, display driver and external framebuffer memory must be reported separately. The current ESP32-S3 C++ prototype does not meet the Cat-owned 1 KiB ceiling; see its [memory report](CPP/README.md).
+The strict core follows the [shared 1 KiB RAM contract](../MEMORY.md); ESP firmware additionally exposes 24 KiB and 1024 KB ceilings. Animation assets should remain in Flash/ROM; decode incrementally, reuse bounded scratch storage and avoid heap allocation. Framework, RTOS, display driver and external framebuffer memory must be reported separately. The current ESP32-S3 C++ prototype does not meet the Cat-owned 1 KiB ceiling; see its [memory report](CPP/README.md).
 
 Use physical buttons, encoder or a documented GPIO mapping. Shared logical actions are defined in [INPUT.md](../INPUT.md).
 
