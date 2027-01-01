@@ -49,3 +49,15 @@ A constrained port should keep compressed resources in ROM/Flash, decode only th
 Every port README must state target/board and toolchain version; static Cat RAM; maximum stack reserved/observed; scratch/input buffer sizes; heap allocation count and peak bytes; external OS/runtime/driver memory separately; measurement method; and whether the ceiling is proven, measured, estimated or unverified.
 
 Status values: UNMEASURED, ESTIMATED, MEASURED, STATICALLY_BOUNDED, 1KIB-VERIFIED. Never use 1KIB-VERIFIED without evidence.
+
+
+## Current repository status
+
+The 1024-byte figure is a design ceiling, not a measured result for every implementation. At the current revision:
+- Rust core APIs are designed to avoid heap allocation, but no complete per-target static/stack ledger has been published.
+- Rust desktop process, `std`, `crossterm` and terminal allocations are outside the Cat-core budget and are not claimed to fit in 1 KiB.
+- ESP32-S3 C++ prototype is over budget: its 2048-byte render buffer alone exceeds the limit, before counting frame offset/length arrays.
+- Browser JavaScript is explicitly outside the 1 KiB profile.
+- Generic C, C++, assembly and BASIC implementations are planned and have no measured runtime footprint.
+
+Therefore **no current port is `1KIB-VERIFIED`**. Do not infer compliance from `no_std`, static resources or a successful compile. A valid claim requires a documented target, compiler/toolchain version, linker map or equivalent static accounting, worst-case stack evidence, and a complete Cat-owned memory ledger.
