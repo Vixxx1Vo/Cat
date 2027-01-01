@@ -3,9 +3,11 @@
 #include <cstdio>
 #include <fstream>
 #include <iostream>
+#include <string>
 #include <thread>
 #ifdef _WIN32
 #include <conio.h>
+#include <windows.h>
 #else
 #include <sys/select.h>
 #include <termios.h>
@@ -51,7 +53,12 @@ int main(int argc,char**argv){
  std::cout<<"CAT C++17 | Q: quit\n";
  while(!quit){
   std::cout<<"\x1b[H\x1b[2J";
-  while(std::getline(in,line)){if(line.rfind("---FRAME---",0)==0)break;std::cout<<line<<'\n';}
+  unsigned row=0; const unsigned cols=termSize(true), rows=termSize(false);
+  while(std::getline(in,line)){
+   if(line.rfind("---FRAME---",0)==0)break;
+   if(row++ >= (rows>2?rows-2:1))continue;
+   std::cout<<line.substr(0,cols)<<'\n';
+  }
   std::cout.flush();std::this_thread::sleep_for(std::chrono::milliseconds(100));
   if(keyReady()){int c=readKey();quit=c=='q'||c=='Q'||c==27;}
   if(in.eof()){in.clear();in.seekg(0);}
