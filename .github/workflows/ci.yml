@@ -66,3 +66,25 @@ jobs:
       - name: Compile for target
         working-directory: RES/WORK
         run: cargo check --release --target ${{ matrix.target }}
+
+
+  no-std-core:
+    name: no_std core / ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - thumbv6m-none-eabi
+          - thumbv7em-none-eabihf
+          - riscv32imac-unknown-none-elf
+          - riscv64imac-unknown-none-elf
+          - x86_64-unknown-none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - name: Check no_std animation core
+        working-directory: RES/WORK
+        run: cargo check --lib --no-default-features --target ${{ matrix.target }}
