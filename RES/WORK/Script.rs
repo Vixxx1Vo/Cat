@@ -1,3 +1,4 @@
+use cat::Animation;
 use crossterm::{
     cursor::{Hide, MoveTo, Show},
     event::{self, Event, KeyCode},
@@ -13,7 +14,6 @@ use std::{
 };
 
 const FRAME_DELAY: Duration = Duration::from_millis(100);
-const FRAME_SEPARATOR: &str = "\n---FRAME---\n";
 
 struct TerminalGuard;
 
@@ -77,14 +77,14 @@ fn main() -> io::Result<()> {
         return Ok(());
     }
     let animation = match mode {
-        CatMode::Main => include_str!("../TEXT/3Df.txt"),
-        CatMode::Mini => include_str!("../TEXT/3Df2.txt"),
+        CatMode::Main => Animation::main_cat(),
+        CatMode::Mini => Animation::mini_cat(),
         CatMode::Quit => unreachable!(),
     };
-    let frames: Vec<&str> = animation.trim_end_matches('\n').split(FRAME_SEPARATOR).collect();
+    let frame_count = animation.frame_count();
 
-    if frames.len() != 72 {
-        eprintln!("Expected 72 frames, found {}.", frames.len());
+    if !animation.is_valid() {
+        eprintln!("Expected 72 frames, found {frame_count}.");
         return Ok(());
     }
 
@@ -103,8 +103,9 @@ fn main() -> io::Result<()> {
             }
         }
 
-        queue!(stdout, MoveTo(0, 0), Clear(ClearType::All), Print(frames[frame_index]))?;
-        let height = frames[frame_index].lines().count() as u16;
+        let frame = animation.frame_at(frame_index).expect("frame index is in range");
+        queue!(stdout, MoveTo(0, 0), Clear(ClearType::All), Print(frame))?;
+        let height = frame.lines().count() as u16;
         queue!(
             stdout,
             MoveTo(0, height + 1),
@@ -116,7 +117,7 @@ fn main() -> io::Result<()> {
         )?;
         stdout.flush()?;
 
-        frame_index = (frame_index + 1) % frames.len();
+        frame_index = (frame_index + 1) % frame_count;
         let elapsed = frame_start.elapsed();
         if elapsed < FRAME_DELAY {
             thread::sleep(FRAME_DELAY - elapsed);
