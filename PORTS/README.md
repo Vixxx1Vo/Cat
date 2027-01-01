@@ -11,6 +11,7 @@ Every port is independently selectable. A user should be able to identify the la
 - [Memory contract](MEMORY.md) — 1024-byte core ceiling plus the ESP-specific 24 KiB and 1024 KB profiles and evidence requirements.
 - [Crash-log contract](LOGGING.md) — per-port `RES/LOGS/latest.log` paths and platform-specific logging behavior.
 - [Architecture and compiler target inventory](ARCHITECTURES.md) — expanded ISA families and Rust/LLVM/GCC/specialist toolchains.
+- [Modern and historical OS port matrix](OS_TARGETS.md) — current OS targets, legacy OS candidates and per-OS port naming.
 - [Firmware application roadmap](FIRMWARE.md) — BIOS, UEFI, coreboot, U-Boot, Open Firmware and LinuxBoot.
 
 ## Port families and current status
