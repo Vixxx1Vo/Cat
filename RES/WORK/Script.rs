@@ -158,31 +158,40 @@ fn choose_mode() -> io::Result<CatMode> {
 fn check_cat1(path: &str) -> io::Result<()> {
     let mut reader = cat::host::FileReadAt::open(path)?;
     let file_len = reader.len()?;
-    let mut cache = [0u8; 256];
-    let index = cat::hardware::PackedFileIndex::build(&mut reader, file_len, &mut cache)
+    let storage = cat::host::storage_snapshot_for(path);
+    let memory = cat::host::memory_snapshot();
+    let plan = cat::hardware::plan_runtime(memory, storage);
+    let mut cache_storage = [0u8; 256];
+    let cache_len = usize::from(plan.io_buffer_bytes).clamp(1, cache_storage.len());
+    let cache = &mut cache_storage[..cache_len];
+    let index = cat::hardware::PackedFileIndex::build(&mut reader, file_len, cache)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("CAT1 validation failed: {error:?}")))?;
     let mut row = [0u8; 255];
     let mut decoded_rows = 0usize;
 
     for frame in 0..cat::hardware::MAX_INDEXED_FRAMES {
-        let height = index.frame_height(&mut reader, &mut cache, frame)
+        let height = index.frame_height(&mut reader, cache, frame)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("CAT1 frame header failed: {error:?}")))?;
         if height > 0 {
-            index.decode_row(&mut reader, &mut cache, frame, 0, &mut row)
+            index.decode_row(&mut reader, cache, frame, 0, &mut row)
                 .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, format!("CAT1 row decode failed: {error:?}")))?;
             decoded_rows += 1;
         }
     }
 
-    let storage = cat::host::storage_snapshot_for(path);
     println!("CAT1 resource: {path}");
     println!("Backing storage transport: {:?}", storage.transport);
     println!("Backing storage capacity: {:?}", storage.capacity_bytes);
     println!("Backing storage rotational: {:?}", storage.rotational);
+    println!("Adaptive Cat memory budget: {} bytes", plan.cat_owned_budget_bytes);
+    println!("Adaptive storage I/O cache: {} bytes", cache_len);
     println!("File size: {file_len} bytes");
     println!("Validated frames: {}", cat::hardware::MAX_INDEXED_FRAMES);
     println!("Random-access row probes: {decoded_rows}");
-    println!("Working buffers: 256-byte I/O cache + 255-byte row + 288-byte index");
+    println!(
+        "Working buffers: {}-byte I/O cache + 255-byte row + 288-byte index",
+        cache_len
+    );
     Ok(())
 }
 
