@@ -8,7 +8,7 @@ Assembly is maintained per ISA and ABI; there is no universal assembly source.
 - `RES/TEXT/3Df2.txt` — full Mini animation resource.
 - `RES/WORK/x86_64-linux/cat.asm` — NASM Linux x86-64 resource-streaming smoke program.
 - `RUN/build.sh`, `RUN/run.sh` — assemble/link and run.
-- `LOGS/CRUSH.log` — reserved per-port diagnostic log location; crash-log wiring will follow when the log files are supplied.
+- `RES/LOGS/latest.log` — reserved per-port diagnostic log location; crash-log wiring will follow when the log files are supplied.
 
 From this directory:
 
