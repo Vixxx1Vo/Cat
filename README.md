@@ -212,6 +212,8 @@ Use the launcher for your operating system:
 - Linux: `sh RUN/Linux/run.sh`
 - BSD: `sh RUN/BSD/run.sh`
 
+Launchers detect the native Rust target automatically. Use `--list-targets` to list triples known to the installed compiler, `--target TRIPLE` to select an installed target, and `--build-only` for cross-compilation. Compiler-known does not mean installable, linkable or runtime-tested; add missing target components with `rustup target add TRIPLE`. Windows, Linux and BSD launchers keep cross-built binaries from being executed on the wrong host.
+
 Or build directly from the project directory:
 
 ```sh
