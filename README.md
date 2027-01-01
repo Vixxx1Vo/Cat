@@ -94,7 +94,7 @@ See the [official Rust platform support list](https://doc.rust-lang.org/rustc/pl
 
 The repository tracks the Espressif microcontroller families targeted by a future embedded port. The inventory is maintained in [PORTS/ESP/README.md](PORTS/ESP/README.md).
 
-**Important:** this does not mean the current Rust terminal executable runs on ESP chips. The existing application depends on `std`, process I/O and `crossterm`, while bare-metal ESP firmware has no desktop terminal. The ESP port therefore requires a separate embedded implementation and display/input backend. The planned Bruce Firmware edition will be a separate C++ project; it will not replace or silently change the Rust desktop application.
+**Important:** this does not mean the current Rust terminal executable runs on ESP chips. The existing application depends on `std`, process I/O and `crossterm`, while bare-metal ESP firmware has no desktop terminal. The ESP port therefore requires a separate embedded implementation and display/input backend. The embedded C++ implementation and browser JavaScript edition live inside `PORTS/ESP/`; they do not replace or silently change the Rust desktop application.
 
 The target inventory covers ESP8266/ESP8285 and the ESP32 families, including classic ESP32, S2/S3, C-series, H-series, P4 and S31. Actual build support will be claimed only after the relevant ESP-IDF/Arduino toolchain, board peripherals and runtime behavior have been verified. SoC variants and modules are not interchangeable: a board's display, buttons, flash and PSRAM still need a board-specific configuration.
 
@@ -187,3 +187,9 @@ SHA-256 is not required to build or run Cat. If you publish a release, you may o
 ## License
 
 Licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE).
+
+### Embedded editions
+
+- [ESP C++ firmware (M5Stack StickS3 / ESP32-S3)](PORTS/ESP/CPP/README.md)
+- [JavaScript browser edition](PORTS/ESP/JS/README.md)
+- [ESP family and validation roadmap](PORTS/ESP/README.md)
