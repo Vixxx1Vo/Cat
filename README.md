@@ -25,8 +25,13 @@ Cat/
 │   ├── Linux/              # Linux launcher
 │   └── BSD/                # BSD launcher
 ├── PORTS/
+│   ├── ASM/                # NASM x86-64 smoke port and ISA roadmap
+│   ├── BASIC/              # QB64-PE reference and dialect roadmap
+│   ├── C/                  # C99 terminal reference
+│   ├── CPP/                # C++17 terminal reference
 │   ├── ESP/                # ESP-family ports (C++, JavaScript) and roadmap
-│   └── RUST/               # Rust architecture and ABI support guide
+│   ├── RUST/               # Rust architecture and ABI support guide
+│   └── HARDWARE.md         # RAM generations and storage compatibility map
 ├── LICENSE
 └── README.md
 ```
