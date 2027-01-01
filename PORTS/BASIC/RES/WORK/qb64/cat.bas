@@ -3,6 +3,7 @@
 DIM choice AS STRING
 DIM resource AS STRING
 DIM lineText AS STRING
+DIM quitFlag AS INTEGER
 SCREEN 0
 CLS
 PRINT "CAT BASIC / select animation"
@@ -30,13 +31,13 @@ DO
         LINE INPUT #1, lineText
         IF lineText = "---FRAME---" THEN
             _LIMIT 10
-            IF INKEY$ = "q" OR INKEY$ = "Q" THEN EXIT DO
+            IF INKEY$ = "q" OR INKEY$ = "Q" THEN quitFlag = -1: EXIT DO
             CLS
         ELSE
             PRINT lineText
         END IF
     LOOP
     CLOSE #1
-    IF INKEY$ = "q" OR INKEY$ = "Q" THEN EXIT DO
+    IF quitFlag THEN EXIT DO
 LOOP
 SYSTEM
