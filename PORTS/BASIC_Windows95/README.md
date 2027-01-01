@@ -3,7 +3,7 @@
 **Port ID:** `BASIC_Windows95`  
 **Language:** Microsoft/QBASIC-compatible BASIC (QBASIC 1.1 or compatible 16-bit QBASIC syntax)  
 **Execution environment:** Windows 95 DOS prompt / MS-DOS virtual machine  
-**Initial CPU target:** 16-bit x86 (8086 instruction baseline for the interpreter environment; Windows 95 itself requires a 386-class CPU)  
+**Initial CPU target:** 16-bit x86 DOS interpreter (exact minimum CPU baseline depends on the QBASIC build; Windows 95 itself requires a 386-class CPU)  
 **Status:** source present; interpreter/runtime verification pending.
 
 This is deliberately separate from `BASIC_Windows` (QB64-PE on modern Windows). The initial implementation is a tiny text-mode compatibility test intended to run under a 16-bit QBASIC interpreter inside Windows 95's DOS environment. It does not claim to be a native Win32 application and it is not the full 72-frame player.
