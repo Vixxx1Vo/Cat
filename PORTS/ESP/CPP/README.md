@@ -61,3 +61,8 @@ Do not describe this firmware as 1 KiB compliant. A future constrained implement
 - This is not a Bruce-integrated build.
 
 See [the ESP family inventory](../../README.md), [CAT1 format](../../../FORMAT.md), and [input model](../../../INPUT.md).
+
+
+## Startup menu and memory profiles
+
+The UI uses two sequential stages: 0 Main / 1 Mini, then 0 = 1024 KB / 1 = 24 KB Cat RAM ceiling. C changes the current choice or returns to the previous stage; Enter confirms; Q exits; R starts only after both stages are confirmed. The footer is a solid inverse-color strip. Serial accepts C, Enter, Q and R; StickS3 Button A maps to Enter/start and Button B maps to C/back. The 24 KiB profile is a ceiling, not an allocation request. Physical measurements are pending.
