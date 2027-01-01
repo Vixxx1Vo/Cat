@@ -79,6 +79,10 @@ Each port adapts input, output, timing, file access and diagnostics to its host.
 
 Native ports reserve `RES/LOGS/latest.log` inside each port folder. The directory is reserved with `.gitkeep`; the user will add `latest.log`. Crash hooks will be wired after the log format is supplied. ESP32-S3 currently stores its log in LittleFS `/CRUSH.log`; browser logging uses localStorage plus export. See [LOGGING.md](LOGGING.md).
 
+## Hardware-aware runtime
+
+The shared no_std core exposes `hardware` capability snapshots and an adaptive buffer policy. Platform code reports memory pressure, process limits, ECC state and storage transport only when the host exposes reliable telemetry. Resource backends implement bounded random-access reads; short reads are handled explicitly and premature EOF is reported rather than silently rendering corrupted frames. Storage controllers and DIMM initialization remain firmware/OS responsibilities.
+
 ## Memory model
 
 The 1024-byte limit applies only to mutable memory owned or reserved by Cat, not the entire host process or firmware. OS, language runtime, RTOS, terminal, display driver and external framebuffer memory must be reported separately. See [MEMORY.md](MEMORY.md).
