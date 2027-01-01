@@ -174,7 +174,11 @@ fn check_cat1(path: &str) -> io::Result<()> {
         }
     }
 
+    let storage = cat::host::storage_snapshot_for(path);
     println!("CAT1 resource: {path}");
+    println!("Backing storage transport: {:?}", storage.transport);
+    println!("Backing storage capacity: {:?}", storage.capacity_bytes);
+    println!("Backing storage rotational: {:?}", storage.rotational);
     println!("File size: {file_len} bytes");
     println!("Validated frames: {}", cat::hardware::MAX_INDEXED_FRAMES);
     println!("Random-access row probes: {decoded_rows}");
