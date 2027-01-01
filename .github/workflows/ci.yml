@@ -34,9 +34,10 @@ jobs:
           - { os: ubuntu-latest, target: i686-unknown-linux-musl }
           - { os: ubuntu-latest, target: aarch64-unknown-linux-musl }
           - { os: ubuntu-latest, target: thumbv7neon-unknown-linux-gnueabihf }
-          - { os: ubuntu-latest, target: wasm32-unknown-unknown }
-          - { os: ubuntu-latest, target: wasm32-wasip1 }
-          - { os: ubuntu-latest, target: wasm32-wasip2 }
+          - { os: ubuntu-latest, target: armv7-linux-androideabi }
+          - { os: ubuntu-latest, target: aarch64-linux-android }
+          - { os: ubuntu-latest, target: i686-linux-android }
+          - { os: ubuntu-latest, target: x86_64-linux-android }
           - { os: ubuntu-latest, target: x86_64-unknown-illumos }
           - { os: ubuntu-latest, target: x86_64-pc-solaris }
           - { os: ubuntu-latest, target: x86_64-unknown-openbsd }
@@ -106,6 +107,9 @@ jobs:
           - loongarch64-unknown-none-softfloat
           - s390x-unknown-none-softfloat
           - wasm32v1-none
+          - wasm32-unknown-unknown
+          - wasm32-wasip1
+          - wasm32-wasip2
           - x86_64-unknown-none
     steps:
       - uses: actions/checkout@v4
