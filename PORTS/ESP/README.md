@@ -51,7 +51,7 @@ Only claim the highest level supported by recorded evidence. Cross-compilation i
 
 ## Current implementations
 
-- [C++ ESP32-S3 firmware](CPP/README.md) — PlatformIO/Arduino environment for StickS3. It now uses Flash-streamed frame lookup and a bounded row buffer; its 24 KiB profile is not measured and the board is not yet hardware-verified.
+- [C++ ESP32-S3 firmware](CPP/README.md) — PlatformIO/Arduino environment for StickS3. It now loads the independent Main/Mini text files from LittleFS, streams one frame at a time and uses a bounded row buffer; its 24 KiB profile is not measured and the board is not yet hardware-verified.
 - [JavaScript browser edition](JS/README.md) — browser player using the original text frame resources; not a microcontroller firmware port.
 
 ## Memory and controls
