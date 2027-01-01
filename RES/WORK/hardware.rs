@@ -5,6 +5,7 @@
 //! firmware or board support package. Missing telemetry remains Unknown.
 
 use core::cmp::min;
+use crate::CAT1_GLYPHS;
 
 pub const MAX_CAT_OWNED_RAM: usize = 1024;
 pub const DEFAULT_FRAME_RATE: u8 = 10;
