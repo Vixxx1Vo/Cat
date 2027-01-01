@@ -12,6 +12,7 @@ HEADER = b"CAT1" + bytes((72, len(GLYPHS)))
 
 
 def encode(source: Path) -> bytes:
+    """Convert one 72-frame text asset into the CAT1 row-RLE byte stream."""
     text = source.read_text(encoding="utf-8").replace("\r\n", "\n")
     frames = text.rstrip("\n").split(SEPARATOR)
     if len(frames) != 72:
@@ -45,6 +46,7 @@ def encode(source: Path) -> bytes:
 
 
 def main() -> int:
+    """Regenerate CAT1 resources, or verify committed outputs with --check."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail if generated resources are stale")
     args = parser.parse_args()
