@@ -19,6 +19,11 @@ Every port is independently selectable. A user should be able to identify the la
 - **Assembly** — NASM Linux x86-64 resource-streaming smoke source present; other ISAs planned: [ASM/](ASM/README.md).
 - **BASIC** — QB64-PE file-backed player present; historical dialects remain planned: [BASIC/](BASIC/README.md).
 - **Espressif** — ESP32-S3 C++ prototype and browser JS edition, with other SoCs on the roadmap: [ESP/](ESP/README.md).
+- **Firmware applications** — BIOS/UEFI/bootloader backends are tracked separately in [FIRMWARE.md](FIRMWARE.md); they remain planned until build and runtime tests prove otherwise.
+
+## Architecture coverage
+
+The project tracks the union of targets exposed by Rust, LLVM, GCC, specialist embedded compilers, firmware projects and emulators. See [ARCHITECTURES.md](ARCHITECTURES.md). This inventory is a discovery list, not a claim that all targets are implemented.
 
 ## Required metadata for every concrete port
 
