@@ -72,3 +72,6 @@ ESP32-S3 has a separate selectable **24 KiB Cat-owned RAM ceiling**. This does n
 ## Future DDR6 and ECC DDR6
 
 DDR6 and ECC-capable DDR6 are planned compatibility targets, not supported hardware today. Reserve extensible capability identifiers for future generations, module types, ECC modes, SPD revisions and controller capabilities. Do not invent timing tables, pinouts, voltages, SPD fields or initialization sequences before authoritative specifications and real hardware exist. Cat can consume memory information exposed by OS/firmware APIs; it cannot initialize a DDR6 controller or make an unsupported DIMM compatible.
+
+
+The ESP menu keeps the requested labels `24 KB` and `1024 KB`. In the implementation, define these as binary ceilings: **24 KiB = 24,576 bytes** and **1024 KiB = 1,048,576 bytes**. Do not treat the displayed `KB` shorthand as decimal SI kilobytes; record the exact byte ceiling in measurements.
