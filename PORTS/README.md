@@ -22,11 +22,6 @@ Every port is independently selectable. A user should be able to identify the la
 - **BASIC** — QB64-PE file-backed player present; historical dialects remain planned: [BASIC/](BASIC/README.md).
 - **Espressif** — ESP32-S3 C++ prototype and browser JS edition, with other SoCs on the roadmap: [ESP/](ESP/README.md).
 - **Firmware applications** — BIOS/UEFI/bootloader backends are tracked separately in [FIRMWARE.md](FIRMWARE.md); they remain planned until build and runtime tests prove otherwise.
-- **Firmware applications** — BIOS/UEFI/bootloader backends are tracked separately in [FIRMWARE.md](FIRMWARE.md); they remain planned until build and runtime tests prove otherwise.
-
-## Architecture coverage
-
-The project tracks the union of targets exposed by Rust, LLVM, GCC, specialist embedded compilers, firmware projects and emulators. See [ARCHITECTURES.md](ARCHITECTURES.md). This inventory is a discovery list, not a claim that all targets are implemented.
 
 ## Architecture coverage
 
@@ -65,3 +60,12 @@ These are separate dimensions. A port can be build-verified but not hardware-tes
 The hard ceiling is **1024 bytes of mutable Cat-owned runtime RAM**. ROM, Flash, disk, cartridge and downloadable package size are unrestricted. Host OS, language runtime, terminal emulator, RTOS and display-driver memory are reported separately; they must not be hidden or described as part of the 1 KiB core budget.
 
 No current port is marked `1KIB-VERIFIED`. See [MEMORY.md](MEMORY.md).
+
+
+## OS-specific port naming
+
+New concrete non-Rust ports use one language and one execution OS per directory: `C_Linux`, `C_Windows`, `C_FreeBSD`, `ASM_DOS`, etc. A directory must never combine multiple operating systems. Firmware targets are named for their execution environment (for example `Rust_UEFI` or `Forth_OpenFirmware`), not for the vendor BIOS brand. Vendor UEFI implementations share the UEFI ABI backend and receive separate validation records.
+
+The older `C/`, `CPP/`, `ASM/` and `BASIC/` trees are retained as source/reference families during migration; they are not official launcher entries. New per-OS directories must contain their own `RES/TEXT`, `RES/WORK`, `RES/LOGS` and `RUN` trees before being promoted beyond `PLANNED`. Shared source may be imported/generated, but the resulting port must be independently buildable for exactly one OS.
+
+The 24 KiB ESP profile is a separate Cat-owned memory ceiling (24,576 bytes), not a universal desktop/firmware default. Each embedded port must declare whether it implements the 1 KiB, 24 KiB or 1 MiB profile and publish a measured memory ledger. See [MEMORY.md](MEMORY.md).
