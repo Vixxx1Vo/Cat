@@ -1,11 +1,9 @@
 #include <Arduino.h>
 #include <M5Unified.h>
 #include <LittleFS.h>
-#include <cstring>
-#include "frame_data.hpp"
 
-// ESP32-S3 / StickS3: Flash-streamed frames, one bounded row buffer.
-// The 24 KiB profile is a Cat-owned RAM ceiling, not a heap allocation.
+// ESP32-S3 / StickS3: text assets are separate LittleFS files.
+// No animation frames are compiled into this source file.
 namespace {
 constexpr uint32_t FRAME_MS = 100;
 constexpr char SEP[] = "\n---FRAME---\n";
@@ -18,6 +16,7 @@ size_t frameOffset = 0;
 size_t resourceLength = 0;
 uint32_t lastFrame = 0;
 bool fsReady = false;
+File animationFile;
 char rowBuffer[64];
 
 void appendLog(const char* message) {
@@ -35,7 +34,6 @@ void startupCrashCheck() {
   if (!fsReady) return;
   if (LittleFS.exists("/CAT.RUN")) {
     appendLog("Previous session ended unexpectedly.");
-    appendLog("Reset detected; inspect the platform reset-reason diagnostics.");
     LittleFS.remove("/CAT.RUN");
   }
   File marker = LittleFS.open("/CAT.RUN", "w");
@@ -43,12 +41,14 @@ void startupCrashCheck() {
   appendLog("Session started.");
 }
 
-bool readNextFrame(const char* data, size_t total, size_t offset, size_t& begin, size_t& length, size_t& nextOffset) {
-  if (offset >= total) return false;
+bool readNextFrame(File& data, size_t total, size_t offset,
+                   size_t& begin, size_t& length, size_t& nextOffset) {
+  if (offset >= total || !data.seek(offset)) return false;
   for (size_t i = offset; i + SEP_LEN <= total; ++i) {
+    if (!data.seek(i)) return false;
     bool match = true;
     for (size_t j = 0; j < SEP_LEN; ++j) {
-      if ((char)pgm_read_byte(data + i + j) != SEP[j]) { match = false; break; }
+      if (data.read() != (uint8_t)SEP[j]) { match = false; break; }
     }
     if (match) {
       begin = offset;
@@ -58,10 +58,15 @@ bool readNextFrame(const char* data, size_t total, size_t offset, size_t& begin,
     }
   }
   size_t end = total;
-  while (end > offset && (pgm_read_byte(data + end - 1) == '\n' || pgm_read_byte(data + end - 1) == '\r')) --end;
+  while (end > offset) {
+    if (!data.seek(end - 1)) return false;
+    int ch = data.read();
+    if (ch != '\n' && ch != '\r') break;
+    --end;
+  }
   begin = offset;
   length = end - offset;
-  nextOffset = 0; // zero marks the end of the animation; next frame wraps to Flash offset 0.
+  nextOffset = 0;
   return length > 0;
 }
 
@@ -112,9 +117,11 @@ void confirmStage() {
   else if (stage == Stage::READY) { startPlayback(); return; }
   renderMenu();
 }
+
 void handleCommand(char c) {
   if (c == 'q' || c == 'Q') {
     stage = Stage::EXIT;
+    if (animationFile) animationFile.close();
     if (fsReady) LittleFS.remove("/CAT.RUN");
   } else if (c == 'c' || c == 'C') changeChoice();
   else if (c == '\r' || c == '\n') confirmStage();
@@ -128,14 +135,21 @@ void handleCommand(char c) {
 }
 
 void drawFrame() {
-  const char* activeData = modeChoice ? cat_data::MINI_FRAMES : cat_data::MAIN_FRAMES;
   size_t begin = 0, length = 0, nextOffset = 0;
-  if (!readNextFrame(activeData, resourceLength, frameOffset, begin, length, nextOffset)) {
-    appendLog("ERR_FRAME_INDEX: unable to locate requested animation frame");
+  if (!animationFile || !readNextFrame(animationFile, resourceLength, frameOffset,
+                                        begin, length, nextOffset)) {
+    appendLog("ERR_FRAME_INDEX: invalid or truncated external animation resource");
     M5.Display.fillScreen(TFT_BLACK);
     M5.Display.setCursor(0, 0);
-    if (M5.Display.width() / 6 >= 50) M5.Display.println("ERR_FRAME_INDEX: invalid resource or truncated frame table");
+    if (M5.Display.width() / 6 >= 50)
+      M5.Display.println("ERR_FRAME_INDEX: invalid or truncated RES/TEXT file");
     else M5.Display.println("ERR_FRAME_INDEX");
+    stage = Stage::READY;
+    return;
+  }
+  if (!animationFile.seek(begin)) {
+    appendLog("ERR_RESOURCE_SEEK: could not seek to frame");
+    stage = Stage::READY;
     return;
   }
   M5.Display.fillScreen(TFT_BLACK);
@@ -145,7 +159,9 @@ void drawFrame() {
   size_t used = 0, col = 0;
   int y = 0;
   for (size_t i = 0; i < length; ++i) {
-    const char ch = (char)pgm_read_byte(activeData + begin + i);
+    int value = animationFile.read();
+    if (value < 0) { appendLog("ERR_RESOURCE_READ: short read inside frame"); stage = Stage::READY; return; }
+    const char ch = (char)value;
     if (ch == '\r') continue;
     if (ch == '\n') {
       rowBuffer[used] = '\0';
@@ -166,9 +182,20 @@ void drawFrame() {
 }
 
 void startPlayback() {
-  stage = Stage::RUNNING;
+  if (animationFile) animationFile.close();
+  const char* path = modeChoice ? "/3Df2.txt" : "/3Df.txt";
+  animationFile = LittleFS.open(path, "r");
+  if (!animationFile) {
+    appendLog(modeChoice ? "ERR_RESOURCE_OPEN: /3Df2.txt" : "ERR_RESOURCE_OPEN: /3Df.txt");
+    M5.Display.fillScreen(TFT_BLACK);
+    M5.Display.setCursor(0, 0);
+    M5.Display.println("CAT ERROR: missing RES/TEXT asset");
+    stage = Stage::READY;
+    return;
+  }
+  resourceLength = animationFile.size();
   frameOffset = 0;
-  resourceLength = strlen_P(modeChoice ? cat_data::MINI_FRAMES : cat_data::MAIN_FRAMES);
+  stage = Stage::RUNNING;
   lastFrame = millis();
   M5.Display.fillScreen(TFT_BLACK);
 }
@@ -180,7 +207,7 @@ void setup() {
   M5.Display.setRotation(1);
   M5.Display.setTextWrap(false);
   fsReady = LittleFS.begin(false);
-  if (!fsReady) Serial.println("CRUSH.log unavailable: LittleFS is not mounted.");
+  if (!fsReady) Serial.println("LittleFS unavailable; upload the RES/TEXT assets with RUN/uploadfs.sh.");
   startupCrashCheck();
   Serial.println("Commands: C, Enter, Q, R; 0/1 choose current option.");
   renderMenu();
