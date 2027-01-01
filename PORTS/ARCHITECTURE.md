@@ -41,7 +41,9 @@ PORTS/C/
 │   ├── TEXT/
 │   │   ├── 3Df.txt
 │   │   └── 3Df2.txt
-│   └── WORK/
+│   ├── WORK/
+│   └── LOGS/
+│       └── latest.log
 │       ├── CMakeLists.txt
 │       └── src/main.c
 ├── RUN/
@@ -75,7 +77,7 @@ Each port adapts input, output, timing, file access and diagnostics to its host.
 
 ## Diagnostics
 
-Native ports reserve `LOGS/CRUSH.log` inside each port folder. The actual log files and per-port crash hooks are a separate next step. ESP32-S3 currently stores its log in LittleFS `/CRUSH.log`; browser logging uses localStorage plus export. See [LOGGING.md](LOGGING.md).
+Native ports reserve `RES/LOGS/latest.log` inside each port folder. The placeholder file is present; crash hooks will be wired after the user supplies the desired log contents/format. ESP32-S3 currently stores its log in LittleFS `/CRUSH.log`; browser logging uses localStorage plus export. See [LOGGING.md](LOGGING.md).
 
 ## Memory model
 
