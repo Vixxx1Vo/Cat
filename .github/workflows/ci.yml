@@ -87,6 +87,34 @@ jobs:
         run: cargo check --release --target ${{ matrix.target }}
 
 
+  reference-ports:
+    name: C / C++ / NASM reference ports
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Install NASM
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y nasm
+      - name: Build C99 reference
+        run: |
+          cmake -S PORTS/C -B build/cat-c
+          cmake --build build/cat-c --parallel
+      - name: Build C++17 reference
+        run: |
+          cmake -S PORTS/CPP -B build/cat-cpp
+          cmake --build build/cat-cpp --parallel
+      - name: Assemble and link Linux x86-64 smoke port
+        run: |
+          nasm -f elf64 PORTS/ASM/x86_64-linux/cat.asm -o build/cat-asm.o
+          ld build/cat-asm.o -o build/cat-asm
+      - name: Check QB64 source is present
+        run: test -s PORTS/BASIC/qb64/cat.bas
+
+
   no-std-core:
     name: no_std core / ${{ matrix.target }}
     runs-on: ubuntu-latest
