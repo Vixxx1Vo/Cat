@@ -4,6 +4,18 @@ This document separates hardware that a host system may expose from hardware tha
 
 ## System memory generations and classes
 
+### Before plug-in RAM sticks: 1950s–1970s
+
+- Magnetic-core memory was widely used as main memory in the 1950s–1970s. It is a real historical memory technology, but it is not a modern DIMM/SO-DIMM module and cannot be enumerated as a contemporary RAM stick.
+- Magnetic drums and delay-line memories are historical storage/memory technologies, not interchangeable DRAM modules. Keep them as distinct legacy categories.
+- Semiconductor SRAM and DRAM appeared during this era; actual board-level packaging and controller interfaces varied by machine.
+
+### Physical module packaging (separate from memory technology)
+
+- Early systems often used soldered chips, DIP packages or proprietary boards rather than user-swappable sticks.
+- Later module families include SIPP, SIMM, DIMM and SO-DIMM. A module form factor does not identify its DRAM generation by itself.
+- Cat must not claim to detect a physical stick, slot population, SPD data or timings unless a supported privileged OS/firmware API actually provides that information.
+
 The compatibility model must be extensible and must not assume that one generation is directly interchangeable with another.
 
 ### Legacy volatile memory
@@ -40,6 +52,7 @@ The resource layer should work through the host filesystem or a board-specific s
 - IDE/PATA and parallel SCSI.
 - SATA and serial-attached SCSI (SAS).
 - NVMe over PCIe.
+- M.2 is a card/form-factor and connector specification, not a storage protocol: M.2 drives may use SATA or PCIe/NVMe. Report the negotiated transport/protocol, not merely the M.2 shape.
 - USB Mass Storage devices.
 - CompactFlash (including ATA-compatible CF devices).
 - SD/MMC cards.
@@ -50,6 +63,11 @@ Small and old disks are valid resource hosts: a disk capacity of 2 GB or less is
 Cat does not directly implement universal IDE/SCSI/SATA/SAS/NVMe/USB controllers. Enumeration, DMA, block I/O, filesystem drivers, boot support and power sequencing belong to firmware and the operating system. If the host cannot enumerate a disk, Cat cannot repair that hardware/firmware limitation.
 
 ## Runtime resilience requirements
+
+- The shared Rust core now defines a no_std capability contract in `RES/WORK/hardware.rs`: memory/ECC snapshots, storage transport metadata, a bounded adaptive buffer plan and a short-read-safe `ReadAt` interface.
+- The policy never allocates memory itself, never caches whole frames and keeps frame prefetch disabled by default. Unknown hardware selects the conservative profile.
+- Slow/removable media may use a larger sequential I/O window, but the platform adapter must measure or identify its actual transport. Do not infer NVMe from an M.2 connector or infer DDR generation from capacity.
+- A platform adapter should use native APIs where available; otherwise return `UNKNOWN`. Linux `/proc/meminfo` exposes system memory counters, while `MemAvailable` is an estimate and exists only on sufficiently recent kernels. Windows desktop applications can use `GlobalMemoryStatusEx`; its returned values are a volatile snapshot, not a reservation.
 
 - Bound every Cat-owned buffer and validate resource dimensions/counts before rendering.
 - Treat allocation failure, missing files, truncated frames, short reads and I/O errors as normal recoverable conditions.
