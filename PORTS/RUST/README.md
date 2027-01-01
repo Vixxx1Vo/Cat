@@ -29,9 +29,9 @@ Examples include ARM 32-bit (`arm*`), RISC-V 32-bit (`riscv32*`), and 32-bit Pow
 
 ## Bare-metal and no_std
 
-The shared core is intended to compile without an operating system. Representative CI targets include Cortex-M, RISC-V bare-metal and freestanding x86_64. This validates the core only; it does not mean the terminal program can run without an OS, terminal backend, allocator, or platform-specific startup/linker support.
+The shared core is intended to compile without an operating system. CI currently checks the following target families where the Rust stable distribution provides the corresponding components: ARMv6-M/ARMv7-M/ARMv7E-M/ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64. This is broader than the terminal application matrix. This validates the core only; it does not mean the terminal program can run without an OS, terminal backend, allocator, or platform-specific startup/linker support.
 
-## Support-level policy
+## ISA-generation notes\n\n- **ARMv7-A** Linux is checked with `armv7-unknown-linux-gnueabihf`; Thumb-2 + NEON is separately checked with `thumbv7neon-unknown-linux-gnueabihf`.\n- **ARMv7-M** and **ARMv7E-M** microcontroller profiles are checked with `thumbv7m-none-eabi` and `thumbv7em-*`.\n- **ARMv8-M** Baseline/Mainline profiles are checked with `thumbv8m.base-none-eabi` and `thumbv8m.main-*`. These are microcontroller profiles, not ARMv8-A.\n- **ARMv8-A** is represented by AArch64 targets such as `aarch64-unknown-linux-gnu` and `aarch64-unknown-none`. AArch64 is the 64-bit execution state; this does not imply a dedicated 32-bit ARMv8-A target or universal support for every optional ARM extension.\n- **ARMv6** Linux hard-float is separately represented by `arm-unknown-linux-gnueabihf`.\n\n## Support-level policy
 
 Every target must be classified on separate axes:
 
@@ -57,7 +57,7 @@ To list targets by architecture prefix:
 rustc --print target-list | sort
 ```
 
-The compiler's built-in list is the discovery source; the official platform-support page supplies tier and standard-library guarantees. We deliberately avoid maintaining a hand-written claim that every Rust target is supported by Cat.
+The compiler's built-in list is the discovery source; the official platform-support page supplies tier and standard-library guarantees. The CI matrix is a maintained selection, not the complete compiler target list. Tier 3 targets without downloadable standard-library components need custom target specifications, nightly `build-std`, or target-specific toolchains; they are not silently treated as stable supported builds.
 
 ## Official references
 
