@@ -490,7 +490,7 @@ mod tests {
     #[test]
     fn external_cat1_index_validates_and_decodes_with_bounded_buffers() {
         let mut bytes = [0u8; 294];
-        bytes[..6].copy_from_slice(b"CAT1\\x48\\x08");
+        bytes[..6].copy_from_slice(b"CAT1\x48\x08");
         for frame in 0..MAX_INDEXED_FRAMES {
             let start = 6 + frame * 4;
             bytes[start] = 1;      // height
@@ -511,7 +511,7 @@ mod tests {
     #[test]
     fn external_cat1_rejects_trailing_or_malformed_data() {
         let mut bytes = [0u8; 295];
-        bytes[..6].copy_from_slice(b"CAT1\\x48\\x08");
+        bytes[..6].copy_from_slice(b"CAT1\x48\x08");
         for frame in 0..MAX_INDEXED_FRAMES {
             let start = 6 + frame * 4;
             bytes[start] = 1;
