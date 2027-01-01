@@ -6,8 +6,8 @@ This document is the hardware/architecture inventory for a future embedded Cat p
 
 - The main `Cat` application remains the Rust desktop/terminal edition.
 - Embedded ESP support requires a different rendering and input layer: a microcontroller does not provide the desktop terminal APIs used by the current `std` + `crossterm` program.
-- The Bruce Firmware integration is planned as a separate project, **Cat-BFW**, written in C++ and integrated with Bruce's application/plugin model.
-- The first hardware validation target is ESP32-S3 (M5Stack StickS3). Other targets are added by family and verified against actual boards.
+- The embedded implementations live in this repository under `CPP/` (C++ firmware) and `JS/` (browser JavaScript edition). The C++ port is independent of Bruce source code; a Bruce-specific adapter can be added without moving the project into a separate repository.
+- The first C++ hardware target is ESP32-S3 (M5Stack StickS3). The JavaScript edition is a browser reference port, not a bare-metal ESP firmware target. Other MCU targets are added by family and verified against actual boards.
 - A chip-family entry is not equivalent to board support. Display controller, display bus, GPIO mapping, buttons/encoder, flash layout and PSRAM must be configured per board.
 
 ## ESP target inventory
@@ -53,3 +53,8 @@ Do not describe a target as supported above the highest level actually verified.
 - [Arduino-ESP32 — supported SoCs and board families](https://docs.espressif.com/projects/arduino-esp32/en/latest/getting_started.html)
 - [Arduino-ESP32 — boards and SoC families](https://docs.espressif.com/projects/arduino-esp32/en/latest/boards/boards.html)
 - [ESP-IDF — build system and target selection](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-guides/build-system.html)
+
+## Implementations in this repository
+
+- [C++ firmware port](CPP/README.md) — PlatformIO/Arduino, first target M5Stack StickS3 (ESP32-S3).
+- [JavaScript edition](JS/README.md) — browser-based player for the same 72-frame resources; intended for JS enthusiasts and desktop testing, not as a universal MCU runtime.
