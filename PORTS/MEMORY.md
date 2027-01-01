@@ -56,7 +56,7 @@ Status values: UNMEASURED, ESTIMATED, MEASURED, STATICALLY_BOUNDED, 1KIB-VERIFIE
 The 1024-byte figure is a design ceiling, not a measured result for every implementation. At the current revision:
 - Rust core APIs are designed to avoid heap allocation, but no complete per-target static/stack ledger has been published.
 - Rust desktop process, `std`, `crossterm` and terminal allocations are outside the Cat-core budget and are not claimed to fit in 1 KiB.
-- ESP32-S3 C++ prototype is over budget: its 2048-byte render buffer alone exceeds the limit, before counting frame offset/length arrays.
+- ESP32-S3 source now uses Flash-streamed frame lookup and a 64-byte row scratch buffer; its 24 KiB profile is still unmeasured and it is not claimed to meet the strict 1 KiB profile.
 - Browser JavaScript is explicitly outside the 1 KiB profile.
 - Generic C, C++, assembly and BASIC implementations are planned and have no measured runtime footprint.
 
