@@ -17,3 +17,12 @@ For vintage hardware, use the machine's native interpreter or a compatible emula
 ## Memory
 
 Keep animation resources in ROM/disk/tape/cartridge where possible; use fixed arrays and short state variables. Avoid repeated string concatenation and retain only the current frame or line. Report interpreter workspace separately from Cat-owned variables. BASIC is 1 KiB compliant only when the actual Cat data and working state can be bounded and measured. See ../MEMORY.md.
+
+
+## Implementation status and portability warning
+
+No BASIC source program is currently included. The dialects above are candidates only; they are not interchangeable and no historical computer is currently claimed as tested.
+
+A concrete port must name the exact interpreter/compiler and version, machine model, CPU/width/endianness, OS or firmware, memory map, character encoding, screen/keyboard APIs, source transfer method and reproducible launch instructions. For an emulator, name the emulator and machine profile. Interpreter workspace is external runtime memory and must be reported separately from Cat-owned variables and arrays.
+
+Keep the canonical animation data in external storage where possible and stream one frame/line at a time. Do not claim the 1 KiB profile without a measured or statically bounded memory ledger. See [architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
