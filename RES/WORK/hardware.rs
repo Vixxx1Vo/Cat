@@ -21,8 +21,8 @@ pub enum MemoryKind {
 /// Unknown is mandatory when firmware/OS does not expose a trustworthy inventory.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MemoryModuleFormFactor {
-    Unknown, Soldered, Dip, Sip, Sipp, Simm, Dimm, SoDimm, FbDimm, Camm,
-    ProprietaryBoard, CorePlane, Drum,
+    Unknown, Soldered, Dip, Sip, Sipp, Simm, Dimm, SoDimm, Srimm, Rimm, FbDimm,
+    Zip, Tsop, Die, Camm, ProprietaryBoard, CorePlane, Drum,
 }
 
 /// One OS/firmware-reported module. Cat never configures the memory controller.
