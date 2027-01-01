@@ -316,14 +316,20 @@ fn linux_mount_for(path: &std::path::Path) -> Option<(String, String, bool)> {
 }
 
 #[cfg(target_os = "linux")]
-fn linux_block_metadata(device: &str) -> (crate::hardware::StorageTransport, Option<u64>, Option<bool>) {
+fn linux_block_metadata(device: &str) -> (crate::hardware::StorageTransport, Option<u64>, Option<bool>, Option<bool>) {
     use crate::hardware::StorageTransport;
     let link = std::path::Path::new("/sys/dev/block").join(device);
     let Ok(real_path) = std::fs::canonicalize(link) else {
-        return (StorageTransport::Unknown, None, None);
+        return (StorageTransport::Unknown, None, None, None);
     };
     let path_text = real_path.to_string_lossy().to_ascii_lowercase();
-    let transport = if path_text.contains("nvme") {
+    let transport = if path_text.contains("zram") {
+        StorageTransport::RamDisk
+    } else if path_text.contains("loop") {
+        StorageTransport::Loopback
+    } else if path_text.contains("nbd") {
+        StorageTransport::Network
+    } else if path_text.contains("nvme") {
         StorageTransport::NvmePcie
     } else if path_text.contains("/ata") || path_text.contains("sata") {
         StorageTransport::Sata
@@ -331,6 +337,8 @@ fn linux_block_metadata(device: &str) -> (crate::hardware::StorageTransport, Opt
         StorageTransport::Pata
     } else if path_text.contains("/usb") {
         StorageTransport::UsbMassStorage
+    } else if path_text.contains("/ufs") {
+        StorageTransport::Ufs
     } else if path_text.contains("/mmc") {
         StorageTransport::SdMmc
     } else if path_text.contains("/sas") {
@@ -348,22 +356,33 @@ fn linux_block_metadata(device: &str) -> (crate::hardware::StorageTransport, Opt
         StorageTransport::Unknown
     };
     let Some(name) = real_path.file_name().map(|name| name.to_string_lossy().into_owned()) else {
-        return (transport, None, None);
+        return (transport, None, None, None);
     };
     let class_path = std::path::Path::new("/sys/class/block").join(name);
+    let transport = if name.starts_with("fd") {
+        StorageTransport::Floppy
+    } else if name.starts_with("sr") {
+        StorageTransport::Optical
+    } else if std::fs::read_to_string(class_path.join("device/type")).ok().and_then(|v| v.trim().parse::<u8>().ok()) == Some(5) {
+        StorageTransport::Optical
+    } else {
+        transport
+    };
+    let removable = std::fs::read_to_string(class_path.join("removable")).ok()
+        .and_then(|value| match value.trim() { "0" => Some(false), "1" => Some(true), _ => None });
     let sectors = std::fs::read_to_string(class_path.join("size")).ok()
         .and_then(|value| value.trim().parse::<u64>().ok());
     let capacity = sectors.and_then(|value| value.checked_mul(512));
     let rotational = std::fs::read_to_string(class_path.join("queue/rotational")).ok()
         .and_then(|value| match value.trim() { "0" => Some(false), "1" => Some(true), _ => None });
-    (transport, capacity, rotational)
+    (transport, capacity, rotational, removable)
 }
 
 #[cfg(target_os = "linux")]
-pub fn storage_snapshot() -> StorageSnapshot {
+pub fn storage_snapshot_for(path: impl AsRef<std::path::Path>) -> StorageSnapshot {
     use crate::hardware::{StorageSnapshot, StorageTransport};
-    let Ok(path) = std::env::current_dir() else { return StorageSnapshot::unknown(); };
-    let Some((device, fs_type, read_only)) = linux_mount_for(&path) else {
+    let path = path.as_ref();
+    let Some((device, fs_type, read_only)) = linux_mount_for(path) else {
         return StorageSnapshot::unknown();
     };
     if matches!(fs_type.as_str(), "overlay" | "tmpfs" | "ramfs" | "proc" | "sysfs" | "nfs" | "nfs4" | "cifs" | "fuse" | "fuseblk") {
@@ -384,6 +403,17 @@ pub fn storage_snapshot() -> StorageSnapshot {
         transport, capacity_bytes, read_only: Some(read_only), removable,
         average_read_latency_us: None, sequential_read_bytes_per_sec: None, rotational,
     }
+}
+
+#[cfg(target_os = "linux")]
+pub fn storage_snapshot() -> StorageSnapshot {
+    let Ok(path) = std::env::current_dir() else { return StorageSnapshot::unknown(); };
+    storage_snapshot_for(path)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn storage_snapshot_for(_path: impl AsRef<std::path::Path>) -> StorageSnapshot {
+    StorageSnapshot::unknown()
 }
 
 #[cfg(not(target_os = "linux"))]
