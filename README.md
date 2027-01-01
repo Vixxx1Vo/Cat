@@ -297,7 +297,7 @@ For the dedicated C and C++ desktop ports, see their individual `PORTS/C_*/READM
 
 - `RES/WORK/` — Rust application and Cargo manifest.
 - `RES/TEXT/3Df.txt` and `RES/TEXT/3Df2.txt` — 72 main and mini animation frames each.
-- `RUN/Windows/`, `RUN/macOS/`, `RUN/Linux/`, `RUN/BSD/` — OS-specific launchers.
+- `PORTS/*/RUN/` — build/run scripts belonging to individual experimental ports; there are no root-level desktop launchers.
 - `.github/` — GitHub Actions workflows.
 - `LICENSE` — Apache License 2.0.
 
