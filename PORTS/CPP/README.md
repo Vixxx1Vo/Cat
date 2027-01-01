@@ -29,3 +29,8 @@ The generic cross-platform C++ port is still planned. The only C++ implementatio
 For each future target, record the exact compiler version, target triple/ABI, CPU ISA and endianness, OS/RTOS or bare-metal environment, SDK, linker script/sysroot, package installation, build/run commands and tested hardware/emulator. Avoid assuming that a C++ compiler backend for an ISA automatically makes this application portable to that system.
 
 The ESP32-S3 prototype currently exceeds the 1 KiB Cat-owned RAM limit; see its explicit [memory report](../ESP/CPP/README.md).
+
+
+## Source status
+
+The generic C++ port remains planned; the separate ESP32-S3 prototype is the only current C++ source. A future desktop reference should stream canonical resources, use bounded row buffers and implement best-effort `CRUSH.log` diagnostics. Do not infer generic desktop support from the ESP firmware.
