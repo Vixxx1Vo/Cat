@@ -28,7 +28,7 @@ The configured environment is `sticks3`, uses `espressif32@6.12.0`, Arduino, and
 ## Runtime behavior
 
 - `setup()` initializes M5Unified and LittleFS without formatting storage automatically.
-- `findFrame()` scans the Flash-resident text resource to locate the requested frame; no 72-entry RAM offset table is kept.
+- `readNextFrame()` scans the Flash-resident text resource to locate the requested frame; no 72-entry RAM offset table is kept.
 - `drawFrame()` reads the frame directly from program memory and reuses a 64-byte row buffer.
 - `loop()` processes serial commands and StickS3 buttons, then advances frames every 100 ms.
 - The firmware writes `CRUSH.log` to LittleFS when mounted. A `CAT.RUN` marker lets the next boot record an unclean previous session. If LittleFS is unavailable, persistent logging is reported as unavailable.
@@ -39,7 +39,7 @@ The previous 2048-byte full-frame buffer and 72-entry offset/length arrays have 
 
 The 24 KiB profile is a selectable Cat-owned RAM ceiling; the 1024 KB profile is a larger ceiling, not a request to allocate 1 MiB. Both require measurement on the physical StickS3. M5Unified, Arduino, ESP-IDF/FreeRTOS, display-driver and filesystem allocations must be reported separately. The strict 1 KiB core profile is not claimed for this firmware.
 
-`findFrame()` rescans Flash on each frame to save RAM; this trades CPU time for a smaller Cat-owned working set. Measure timing and stack high-water mark on-device before claiming the profile is verified.
+`readNextFrame()` advances from the current Flash offset and caches the resource length, avoiding a 72-entry RAM index. This trades a small amount of sequential scanning for a bounded working set. Measure timing and stack high-water mark on-device before claiming the profile is verified.
 
 ## Controls
 
