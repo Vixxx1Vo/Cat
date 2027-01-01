@@ -4,9 +4,9 @@ CRUSH.log
 CAT.RUN
 
 # Build outputs
-/build/
+build/
 target/
-/.pio/
+.pio/
 *.o
 *.obj
 *.elf
