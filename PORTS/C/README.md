@@ -25,3 +25,22 @@ Follow ../MEMORY.md: static const resources in ROM, fixed-width state, caller-ow
 Provide a backend for terminal, text video, framebuffer, serial console, LCD or character display. Map available keys/buttons to ../INPUT.md.
 
 No CPU or OS above is supported until a target-specific build and runtime test exists.
+
+
+## Implementation status and target metadata
+
+No C implementation source or target-specific build configuration is currently present. All targets below are candidates, not supported platforms.
+
+| Candidate | ISA / width | Typical environment | Candidate toolchain |
+|---|---|---|---|
+| AVR | AVR 8-bit | bare metal | AVR-GCC |
+| 6502 / 65816 | MOS 8/16-bit | bare metal / vintage OS | cc65 |
+| Z80 | Z80 8-bit | bare metal / CP/M-like systems | SDCC |
+| 8051 | MCS-51 8-bit | bare metal / RTOS | SDCC |
+| ARM Cortex-M | ARM Thumb 32-bit | bare metal / RTOS | Arm GNU Toolchain |
+| RISC-V MCU | RISC-V 32-bit | bare metal / RTOS | RISC-V GNU toolchain |
+| x86 | x86 16/32-bit | DOS / protected-mode OS / desktop | GCC / Clang |
+
+Endianness, ABI, linker script, startup code, SDK and exact compiler version must be specified per concrete target. Do not assign one ABI or byte order to the entire family.
+
+A future implementation must include a real source file, reproducible build command, target-specific input/output backend and memory ledger before its status can advance beyond `PLANNED`. See [the architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
