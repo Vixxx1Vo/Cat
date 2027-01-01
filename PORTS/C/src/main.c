@@ -99,7 +99,8 @@ int main(int argc, char **argv) {
     int quit = 0;
     if (!file) {
         log_error("cannot open animation resource");
-        fprintf(stderr, "CAT: resource error\n");
+        if (term_size(1) < 50) fprintf(stderr, "CAT ERROR: see CRUSH.log\n");
+        else fprintf(stderr, "CAT ERROR: cannot open animation resource: %s\n", path);
         return 2;
     }
     FILE *marker = fopen(".cat-running", "r");
