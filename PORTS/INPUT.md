@@ -30,3 +30,14 @@ Prefer built-in buttons, D-pad, encoder, joystick, keypad, keyboard matrix or se
 Current examples:
 - ESP32-S3 M5Stack StickS3 prototype: Button A switches Main/Mini; Button B stops playback.
 - Browser edition: M switches mode; Q/Esc stops playback.
+
+
+## Two-stage startup configuration
+
+The embedded menu has two strictly separated stages. First choose animation: **0 Main** or **1 Mini**, then confirm with Enter. Next choose the Cat RAM ceiling: **0 = 1024 KB (1 MiB)** or **1 = 24 KB**, then confirm. C changes the highlighted choice; after a stage is confirmed, C returns to the preceding stage so an earlier choice can be corrected. Enter confirms, Q exits, and R starts only after both stages are confirmed. The footer is a solid strip with inverse-color control labels.
+
+StickS3 Button A maps to Enter/start and Button B maps to C/back; serial input accepts C, Enter, Q and R. Numeric 0/1 input sets the active stage's choice.
+
+## Small terminals and errors
+
+A 10-column × 20-row terminal must use Mini or a clipped/line-streamed renderer. Below 50 columns, show a compact error code and one-line summary; at 50 columns or wider, show the full diagnostic. Persist diagnostics to `CRUSH.log` when writable storage is available.
