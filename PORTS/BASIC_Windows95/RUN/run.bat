@@ -1,11 +1,4 @@
 @echo off
-setlocal
-cd /d "%~dp0.."
-where qbasic.exe >nul 2>nul
-if errorlevel 1 (
-  echo QBASIC.EXE was not found.
-  echo Install or copy a compatible 16-bit QBASIC interpreter and add it to PATH.
-  exit /b 1
-)
+rem Run this from the BASIC_Windows95 port directory in the Windows 95 DOS prompt.
 qbasic /run RES\WORK\cat.bas
-endlocal
+if errorlevel 1 echo QBASIC could not run the Cat source. Check that QBASIC.EXE is on PATH.
