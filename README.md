@@ -39,7 +39,7 @@ Cat/
 
 ## Platform and architecture coverage
 
-Cat contains no architecture-specific code. Rust's target triple selects the CPU architecture, operating system and ABI. CI checks the stable Tier 1/Tier 2 targets listed below. Additional Tier 3 targets are documented separately as experimental.
+Cat contains no architecture-specific code. Rust's target triple selects the CPU architecture, operating system and ABI. CI checks a selected set of Rust targets across Tier 1 and Tier 2 support levels, plus selected `no_std` targets. The matrix is intentionally explicit: a target is not claimed as supported merely because its architecture name appears in Rust.
 
 ### Windows
 
@@ -64,7 +64,7 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | Rust target | Notes |
 |---|---|
 | `i686-unknown-linux-gnu` | 32-bit x86 |
-| `x86_64-unknown-linux-gnu` | 64-bit x86 |
+| `x86_64-unknown-linux-gnu` | 64-bit x86 |\n| `x86_64-unknown-linux-gnux32` | Linux x32 ABI: x86-64 instructions with 32-bit pointers; not a separate CPU ISA |
 | `aarch64-unknown-linux-gnu` | ARM64 |
 | `armv7-unknown-linux-gnueabihf` | ARMv7-A hard-float |
 | `arm-unknown-linux-gnueabihf` | ARMv6 hard-float |
@@ -78,9 +78,9 @@ Cat contains no architecture-specific code. Rust's target triple selects the CPU
 | `sparc64-unknown-linux-gnu` | SPARC 64 |
 | `x86_64-unknown-linux-musl` | x86_64 with musl |
 | `i686-unknown-linux-musl` | i686 with musl |
-| `aarch64-unknown-linux-musl` | ARM64 with musl |
+| `aarch64-unknown-linux-musl` | ARM64 with musl |\n| `thumbv7neon-unknown-linux-gnueabihf` | ARMv7-A in Thumb-2 mode with NEON |\n| `armv7-linux-androideabi` | Android ARMv7 |\n| `aarch64-linux-android` | Android ARM64 |\n| `i686-linux-android` | Android x86 |\n| `x86_64-linux-android` | Android x86-64 |
 
-### BSD family
+### Other operating systems and portable runtimes\n\n| Rust target | Notes |\n|---|---|\n| `x86_64-unknown-illumos` | illumos x86-64 |\n| `x86_64-pc-solaris` | Solaris x86-64 |\n| `x86_64-unknown-openbsd` | OpenBSD x86-64 |\n\n### BSD family
 
 | Rust target | Notes |
 |---|---|
@@ -106,7 +106,7 @@ The target inventory covers ESP8266/ESP8285 and the ESP32 families, including cl
 
 The shared animation engine lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes static main/mini animation resources and a zero-allocation frame iterator. The terminal application is a separate optional frontend enabled by the default `terminal` feature. Embedded, kernel, firmware and legacy-system frontends can depend on the core without enabling that feature.
 
-The `no_std` CI matrix currently checks representative ARM Cortex-M, RISC-V and freestanding x86_64 targets. The terminal CI separately checks the Linux x32 ABI (`x86_64-unknown-linux-gnux32`) and multiple non-x86 64-bit architectures. This is a starting validation set, not a claim that every Rust target or every physical device is supported.
+The `no_std` CI matrix checks ARMv6-M, ARMv7-M, ARMv7E-M, ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64 target families. The terminal CI separately checks the Linux x32 ABI, Android ABIs and multiple non-x86 operating-system targets. These are compile checks; they do not prove physical-device runtime support.
 
 See [PORTS/RUST/README.md](PORTS/RUST/README.md) for architecture/ABI distinctions and support-level policy.
 
