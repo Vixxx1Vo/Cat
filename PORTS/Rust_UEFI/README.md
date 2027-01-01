@@ -13,6 +13,14 @@ Requirements: Rust 1.95+ and rustup.
 
 ```sh
 sh RUN/build.sh
+
+To launch the built image in QEMU + OVMF (requires QEMU and OVMF packages):
+
+```sh
+sh RUN/run-qemu.sh
+```
+
+This creates a temporary FAT EFI System Partition in `build/` and places the application at `EFI/BOOT/BOOTX64.EFI`.
 ```
 
 Output: `RES/WORK/target/x86_64-unknown-uefi/release/cat_uefi.efi`.
