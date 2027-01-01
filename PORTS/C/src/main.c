@@ -43,7 +43,8 @@ int main(int argc,char **argv) {
  if(!f){log_error("cannot open animation resource");fprintf(stderr,"CAT: resource error\n");return 2;}
  { FILE *m=fopen(".cat-running","r"); if(m){fclose(m);log_error("previous run ended unexpectedly");} }
  { FILE *m=fopen(".cat-running","w"); if(m){fputs("running\n",m);fclose(m);} }
- log_error("session started");\n puts("CAT C99 | Q: quit");
+ log_error("session started");
+ puts("CAT C99 | Q: quit");
  while(!quit) {
   printf("\033[H\033[2J");
   while(fgets(line,sizeof line,f)) { if(strncmp(line,"---FRAME---",11)==0) break; fputs(line,stdout); }
