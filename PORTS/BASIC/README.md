@@ -26,3 +26,8 @@ No BASIC source program is currently included. The dialects above are candidates
 A concrete port must name the exact interpreter/compiler and version, machine model, CPU/width/endianness, OS or firmware, memory map, character encoding, screen/keyboard APIs, source transfer method and reproducible launch instructions. For an emulator, name the emulator and machine profile. Interpreter workspace is external runtime memory and must be reported separately from Cat-owned variables and arrays.
 
 Keep the canonical animation data in external storage where possible and stream one frame/line at a time. Do not claim the 1 KiB profile without a measured or statically bounded memory ledger. See [architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
+
+
+## Source status
+
+No BASIC source is currently present. BASIC remains dialect-specific work; QB64-PE, GW-BASIC, Commodore BASIC and Applesoft BASIC are not source-compatible. Implement `CRUSH.log` only where the interpreter exposes writable file I/O, and document storage-less targets honestly.
