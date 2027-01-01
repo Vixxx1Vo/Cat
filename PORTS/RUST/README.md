@@ -72,3 +72,12 @@ The compiler's built-in list is the discovery source; the official platform-supp
 - [Rust platform support and target tiers](https://doc.rust-lang.org/rustc/platform-support.html)
 - [Rust target tier policy](https://doc.rust-lang.org/rustc/target-tier-policy.html)
 - [Rust target list](https://doc.rust-lang.org/rustc/targets/index.html)
+
+
+## 1 KiB memory profile
+
+The constrained Rust path must remain no_std and no_alloc: static resources, fixed-size state and caller-provided slices only. Do not use Vec, String, Box or a global allocator in that path. The desktop executable intentionally retains std and crossterm; their process, runtime and terminal allocations are measured separately from the Cat core's 1024-byte budget. Follow the common [memory contract](../MEMORY.md) and publish measured stack/static/scratch usage before claiming 1KIB-VERIFIED.
+
+## Toolchain installation
+
+Install Rust/Cargo with https://rustup.rs/. For a target with a prebuilt standard-library component, add it with rustup target add TARGET. The target triple and target tier must be checked against the official platform list; Tier 3 targets or targets without prebuilt components may require nightly, build-std, a custom linker/sysroot or a vendor toolchain. Never treat the compiler's target-list entry as proof that the full Cat application builds or runs.
