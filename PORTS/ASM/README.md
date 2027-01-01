@@ -18,3 +18,17 @@ Choose assembler, linker and emulator for the exact machine. A toolchain link is
 Define every byte: code/data placement, stack reservation, state, input and one bounded decode/render buffer. Keep frames in ROM/Flash/cartridge storage and render incrementally. Cat-owned mutable footprint must remain within 1024 bytes for the constrained profile. See ../MEMORY.md.
 
 Each port must specify CPU model, assembler syntax, memory map, video/input hardware and emulator or hardware test.
+
+
+## Implementation status
+
+No assembly source, linker script, memory map or executable target is currently included. Every ISA in the candidate list is exploratory; there is no universal assembler that accepts one source file for all of them.
+
+A concrete port must identify the exact CPU model and instruction set (including extensions), assembler syntax, object format, ABI/calling convention, memory map, OS/firmware entry point, linker and emulator/hardware. Examples:
+- 6502: ca65 syntax and a specific machine memory map.
+- Z80: sjasmplus or another named assembler and a CP/M or bare-metal entry contract.
+- x86: distinguish 8086 real mode, 32-bit protected mode and x86-64 long mode.
+- ARM: distinguish application-profile A/R and microcontroller-profile M; specify ARM/Thumb state.
+- RISC-V: specify XLEN and required extensions such as `I`, `M`, `A`, `C`, and ABI.
+
+Until those artifacts and a reproducible test exist, status remains `PLANNED`. See [architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
