@@ -53,6 +53,8 @@ impl Drop for RunMarker {
 fn print_hardware_report() {
     let memory = cat::host::memory_snapshot();
     let storage = cat::host::storage_snapshot();
+    let modules = cat::host::memory_modules();
+    let inventory = cat::hardware::MemoryInventory { modules: &modules };
     let plan = cat::hardware::plan_runtime(memory, storage);
     println!("CAT hardware report");
     println!("RAM class: {:?}", memory.kind);
@@ -60,7 +62,19 @@ fn print_hardware_report() {
     println!("RAM available: {}", memory.available_bytes.map(|v| format!("{} bytes", v)).unwrap_or_else(|| "UNKNOWN".to_string()));
     println!("Memory pressure: {:?}", memory.pressure);
     println!("ECC telemetry: {:?}", memory.ecc);
-    println!("Physical RAM modules: UNKNOWN (SPD/firmware inventory adapter unavailable)");
+    println!("SMBIOS/DMI memory modules: {}", inventory.module_count());
+    for (index, module) in modules.iter().enumerate() {
+        println!(
+            "  Module {}: {:?}, {:?}, {}",
+            index + 1,
+            module.technology,
+            module.form_factor,
+            module.capacity_bytes
+                .map(|value| format!("{} bytes", value))
+                .unwrap_or_else(|| "capacity UNKNOWN".to_string())
+        );
+    }
+    println!("Module ECC/current health remains UNKNOWN unless separately exposed.");
     println!("Storage transport: {:?}", storage.transport);
     println!(
         "Storage capacity: {}",
