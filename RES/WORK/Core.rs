@@ -42,7 +42,6 @@ impl Animation {
     }
 
     /// Counts frames by consuming a temporary iterator.
-    /// Returns the header frame count, or zero when the header is invalid.
     pub fn frame_count(&self) -> usize {
         self.frames().count()
     }
@@ -52,8 +51,7 @@ impl Animation {
         self.frames().nth(index)
     }
 
-    /// Checks whether this resource contains the expected 72 frames.
-    /// Validates the CAT1 header and verifies that the final frame is reachable.
+    /// Checks whether this text resource contains the expected 72 frames.
     pub fn is_valid(&self) -> bool {
         self.frame_count() == EXPECTED_FRAME_COUNT
     }
@@ -85,18 +83,22 @@ pub struct PackedAnimation {
 }
 
 impl PackedAnimation {
+    /// Creates a view over a static CAT1 byte resource.
     pub const fn new(data: &'static [u8]) -> Self {
         Self { data }
     }
 
+    /// Returns the embedded packed main animation.
     pub const fn main_cat() -> Self {
         Self::new(include_bytes!("../TEXT/main.cat1"))
     }
 
+    /// Returns the embedded packed mini animation.
     pub const fn mini_cat() -> Self {
         Self::new(include_bytes!("../TEXT/mini.cat1"))
     }
 
+    /// Returns the declared frame count when the CAT1 header is recognized.
     pub fn frame_count(&self) -> usize {
         if self.data.get(..6) == Some(&b"CAT1"[..]) && self.data[5] == 8 {
             self.data[4] as usize
@@ -105,6 +107,7 @@ impl PackedAnimation {
         }
     }
 
+    /// Checks the CAT1 header and verifies that the last declared frame is reachable.
     pub fn is_valid(&self) -> bool {
         self.data.get(..4) == Some(&b"CAT1"[..])
             && self.data.get(4).copied() == Some(EXPECTED_FRAME_COUNT as u8)
