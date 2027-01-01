@@ -15,10 +15,10 @@ Every port is independently selectable. A user should be able to identify the la
 
 ## Port families and current status
 
-- **Rust (primary implementation)** — implemented desktop terminal frontend and allocation-free `no_std` core in the root `RES/WORK/` source tree; this is the reference behavior for ports.
+- **Rust (primary implementation)** — implemented desktop terminal frontend and allocation-free `no_std` core in the root `RES/WORK/` source tree; this is the reference behavior for ports. A separate [Rust_UEFI/](Rust_UEFI/README.md) pre-OS application now has an x86_64 source/build target; firmware runtime validation is pending.
 - **C** — legacy cross-platform C99 reference: [C/](C/README.md). Dedicated first-wave OS ports: [C_Linux/](C_Linux/README.md) and [C_Windows/](C_Windows/README.md); both keep independent resources and OS-specific RUN scripts.
 - **C++** — C++17 desktop reference with independent resources; ESP32-S3 firmware uses LittleFS resources separately: [CPP/](CPP/README.md).
-- **Assembly** — NASM Linux x86-64 resource-streaming smoke source present; other ISAs planned: [ASM/](ASM/README.md).
+- **Assembly** — [ASM/](ASM/README.md) contains the NASM Linux x86-64 smoke program; [ASM_C64/](ASM_C64/README.md) adds a native 6502/6510 Commodore 64 PRG smoke port. Both are early ports, not full parity with the 72-frame desktop player.
 - **BASIC** — QB64-PE file-backed player present; historical dialects remain planned: [BASIC/](BASIC/README.md).
 - **Espressif** — ESP32-S3 C++ prototype and browser JS edition, with other SoCs on the roadmap: [ESP/](ESP/README.md).
 - **Firmware applications** — BIOS/UEFI/bootloader backends are tracked separately in [FIRMWARE.md](FIRMWARE.md); they remain planned until build and runtime tests prove otherwise.
