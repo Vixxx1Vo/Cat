@@ -40,6 +40,7 @@ void startupCrashCheck() {
   }
   File marker = LittleFS.open("/CAT.RUN", "w");
   if (marker) { marker.println("running"); marker.close(); }
+  appendLog("Session started.");
 }
 
 bool findFrame(const char* data, size_t wanted, size_t& begin, size_t& length) {
@@ -95,7 +96,7 @@ void renderMenu() {
 
 void changeChoice() {
   if (stage == Stage::MODE) modeChoice ^= 1;
-  else if (stage == Stage::RAM) ramChoice ^= 1;
+  else if (stage == Stage::RAM) stage = Stage::MODE;
   else if (stage == Stage::READY) stage = Stage::RAM;
   renderMenu();
 }
