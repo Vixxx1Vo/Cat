@@ -7,15 +7,15 @@ Every port is independently selectable. A user should be able to identify the la
 - [Architecture and data flow](ARCHITECTURE.md) — how source frames, packed resources, core and frontends fit together.
 - [CAT1 resource format](FORMAT.md) — binary layout, decoder contract and generator.
 - [Input model](INPUT.md) — logical controls and platform mappings.
-- [Memory contract](MEMORY.md) — 1024-byte Cat-owned RAM ceiling and evidence requirements.
+- [Memory contract](MEMORY.md) — 1024-byte core ceiling plus the ESP-specific 24 KiB and 1024 KB profiles and evidence requirements.
 
 ## Port families and current status
 
 - **Rust** — implemented desktop terminal frontend and allocation-free `no_std` core: [RUST/](RUST/README.md).
-- **C** — planned generic reference port for embedded, legacy and desktop targets: [C/](C/README.md).
-- **C++** — generic port planned; ESP32-S3 prototype exists separately: [CPP/](CPP/README.md).
-- **Assembly** — exploratory/planned per-ISA implementations: [ASM/](ASM/README.md).
-- **BASIC** — exploratory historical-computer ports; dialect-specific implementations are not yet claimed: [BASIC/](BASIC/README.md).
+- **C** — C99 reference source present, build verification pending for embedded, legacy and desktop targets: [C/](C/README.md).
+- **C++** — generic terminal reference source present, build verification pending; ESP32-S3 firmware exists separately: [CPP/](CPP/README.md).
+- **Assembly** — NASM Linux x86-64 smoke source present; other ISAs planned: [ASM/](ASM/README.md).
+- **BASIC** — QB64-PE reference source present; historical dialects remain planned: [BASIC/](BASIC/README.md).
 - **Espressif** — ESP32-S3 C++ prototype and browser JS edition, with other SoCs on the roadmap: [ESP/](ESP/README.md).
 
 ## Required metadata for every concrete port
