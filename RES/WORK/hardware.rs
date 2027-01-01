@@ -16,7 +16,7 @@ pub enum MemoryKind {
     Nvdimm, PersistentMemory, Mram, Reram,
 }
 
-#/// Physical packaging is independent of the DRAM/SRAM technology.
+/// Physical packaging is independent of the DRAM/SRAM technology.
 /// Unknown is mandatory when firmware/OS does not expose a trustworthy inventory.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum MemoryModuleFormFactor {
@@ -49,7 +49,6 @@ impl MemoryInventory<'_> {
     }
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum EccState {
     Unknown, ReportedEnabled, ReportedDisabled,
