@@ -61,3 +61,22 @@ impl<'a> Iterator for FrameIter<'a> {
         self.inner.size_hint()
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Animation, EXPECTED_FRAME_COUNT};
+
+    #[test]
+    fn both_animation_sets_have_expected_frame_count() {
+        assert_eq!(Animation::main_cat().frame_count(), EXPECTED_FRAME_COUNT);
+        assert_eq!(Animation::mini_cat().frame_count(), EXPECTED_FRAME_COUNT);
+    }
+
+    #[test]
+    fn indexed_access_matches_iterator_order() {
+        let animation = Animation::main_cat();
+        let first = animation.frames().next().unwrap();
+        assert_eq!(animation.frame_at(0), Some(first));
+        assert_eq!(animation.frame_at(animation.frame_count()), None);
+    }
+}
