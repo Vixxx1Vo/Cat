@@ -24,7 +24,7 @@ Use native terminal key events on desktops; map buttons, GPIO or encoders on emb
 
 ## Current implementation boundary
 
-The generic cross-platform C++ port is still planned. The only C++ implementation currently present is the separate ESP32-S3 prototype under [ESP/CPP](../ESP/CPP/README.md). It uses Arduino/M5Unified and is not evidence that the generic Windows/macOS/Linux/BSD, ARM or RISC-V ports exist.
+A C++17 terminal reference is present at `src/main.cpp` with `CMakeLists.txt`; build/runtime verification remains pending. The only C++ implementation currently present is the separate ESP32-S3 prototype under [ESP/CPP](../ESP/CPP/README.md). It uses Arduino/M5Unified and is not evidence that the generic Windows/macOS/Linux/BSD, ARM or RISC-V ports exist.
 
 For each future target, record the exact compiler version, target triple/ABI, CPU ISA and endianness, OS/RTOS or bare-metal environment, SDK, linker script/sysroot, package installation, build/run commands and tested hardware/emulator. Avoid assuming that a C++ compiler backend for an ISA automatically makes this application portable to that system.
 
