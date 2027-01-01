@@ -110,6 +110,8 @@ See the [official Rust platform support list](https://doc.rust-lang.org/rustc/pl
 
 ## Multi-language ports and 1 KiB RAM profile
 
+The shared packed animation format is [CAT1](PORTS/FORMAT.md). Its no-allocation Rust decoder reads one row into caller-owned storage; the original text files remain editable sources. Regenerate resources with `python3 tools/generate_cat1.py` and verify them with `python3 tools/generate_cat1.py --check`.
+
 The port catalog is maintained in [PORTS/README.md](PORTS/README.md). It documents language-specific toolchains, architecture/ISA, OS or bare-metal environment, ABI, SDK/package installation, input/output backend and verification status.
 
 The constrained runtime profile has a hard ceiling of **1024 bytes of Cat-owned RAM**. ROM/Flash/download size is unrestricted. Each language must use a bounded allocation strategy and publish a memory ledger; OS, runtime, terminal and driver allocations are reported separately. See [PORTS/MEMORY.md](PORTS/MEMORY.md).
