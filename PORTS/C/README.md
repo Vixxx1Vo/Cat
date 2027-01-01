@@ -29,7 +29,7 @@ No CPU or OS above is supported until a target-specific build and runtime test e
 
 ## Implementation status and target metadata
 
-No C implementation source or target-specific build configuration is currently present. All targets below are candidates, not supported platforms.
+A C99 reference implementation is present at `src/main.c`; `CMakeLists.txt` provides the build target. Build/runtime verification remains pending. All targets below are candidates, not supported platforms.
 
 | Candidate | ISA / width | Typical environment | Candidate toolchain |
 |---|---|---|---|
