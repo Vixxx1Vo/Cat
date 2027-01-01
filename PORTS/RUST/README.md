@@ -31,7 +31,15 @@ Examples include ARM 32-bit (`arm*`), RISC-V 32-bit (`riscv32*`), and 32-bit Pow
 
 The shared core is intended to compile without an operating system. CI currently checks the following target families where the Rust stable distribution provides the corresponding components: ARMv6-M/ARMv7-M/ARMv7E-M/ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64. This is broader than the terminal application matrix. This validates the core only; it does not mean the terminal program can run without an OS, terminal backend, allocator, or platform-specific startup/linker support.
 
-## ISA-generation notes\n\n- **ARMv7-A** Linux is checked with `armv7-unknown-linux-gnueabihf`; Thumb-2 + NEON is separately checked with `thumbv7neon-unknown-linux-gnueabihf`.\n- **ARMv7-M** and **ARMv7E-M** microcontroller profiles are checked with `thumbv7m-none-eabi` and `thumbv7em-*`.\n- **ARMv8-M** Baseline/Mainline profiles are checked with `thumbv8m.base-none-eabi` and `thumbv8m.main-*`. These are microcontroller profiles, not ARMv8-A.\n- **ARMv8-A** is represented by AArch64 targets such as `aarch64-unknown-linux-gnu` and `aarch64-unknown-none`. AArch64 is the 64-bit execution state; this does not imply a dedicated 32-bit ARMv8-A target or universal support for every optional ARM extension.\n- **ARMv6** Linux hard-float is separately represented by `arm-unknown-linux-gnueabihf`.\n\n## Support-level policy
+## ISA-generation notes
+
+- **ARMv7-A** Linux is checked with `armv7-unknown-linux-gnueabihf`; Thumb-2 + NEON is separately checked with `thumbv7neon-unknown-linux-gnueabihf`.
+- **ARMv7-M** and **ARMv7E-M** microcontroller profiles are checked with `thumbv7m-none-eabi` and `thumbv7em-*`.
+- **ARMv8-M** Baseline/Mainline profiles are checked with `thumbv8m.base-none-eabi` and `thumbv8m.main-*`. These are microcontroller profiles, not ARMv8-A.
+- **ARMv8-A** is represented by AArch64 targets such as `aarch64-unknown-linux-gnu` and `aarch64-unknown-none`. AArch64 is the 64-bit execution state; this does not imply a dedicated 32-bit ARMv8-A target or universal support for every optional ARM extension.
+- **ARMv6** Linux hard-float is separately represented by `arm-unknown-linux-gnueabihf`.
+
+## Support-level policy
 
 Every target must be classified on separate axes:
 
