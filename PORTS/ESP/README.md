@@ -6,7 +6,7 @@ This document inventories Espressif MCU families and records the implementation 
 
 - The primary application remains the Rust desktop/terminal edition.
 - Embedded ESP firmware uses a board-specific rendering and input backend; it cannot use the desktop terminal frontend unchanged.
-- The current C++ firmware prototype is under `CPP/` and targets M5Stack StickS3 / ESP32-S3.
+- The current C++ firmware is under `CPP/` and targets M5Stack StickS3 / ESP32-S3.
 - `JS/` is a browser-based reference edition. It is not ESP firmware and does not run directly on bare-metal ESP hardware.
 - The C++ prototype is independent of Bruce Firmware. A future Bruce adapter may be added, but no Bruce integration is currently claimed.
 - Display controller, display bus, GPIO, buttons/encoder, flash layout and PSRAM must be configured for each board.
@@ -51,12 +51,12 @@ Only claim the highest level supported by recorded evidence. Cross-compilation i
 
 ## Current implementations
 
-- [C++ ESP32-S3 firmware](CPP/README.md) — PlatformIO/Arduino environment for StickS3. It currently uses text frames, a frame index table and a 2048-byte render buffer; it is **not** within the 1 KiB Cat-owned RAM limit and is not yet hardware-verified.
+- [C++ ESP32-S3 firmware](CPP/README.md) — PlatformIO/Arduino environment for StickS3. It now uses Flash-streamed frame lookup and a bounded row buffer; its 24 KiB profile is not measured and the board is not yet hardware-verified.
 - [JavaScript browser edition](JS/README.md) — browser player using the original text frame resources; not a microcontroller firmware port.
 
 ## Memory and controls
 
-The strict core follows the [shared 1 KiB RAM contract](../MEMORY.md); ESP firmware additionally exposes 24 KiB and 1024 KB ceilings. Animation assets should remain in Flash/ROM; decode incrementally, reuse bounded scratch storage and avoid heap allocation. Framework, RTOS, display driver and external framebuffer memory must be reported separately. The current ESP32-S3 C++ prototype does not meet the Cat-owned 1 KiB ceiling; see its [memory report](CPP/README.md).
+The strict core follows the [shared 1 KiB RAM contract](../MEMORY.md); ESP firmware additionally exposes 24 KiB and 1024 KB ceilings. Animation assets should remain in Flash/ROM; decode incrementally, reuse bounded scratch storage and avoid heap allocation. Framework, RTOS, display driver and external framebuffer memory must be reported separately. The ESP32-S3 port is not claimed to meet the strict 1 KiB core ceiling; its selectable 24 KiB profile still requires physical measurement.
 
 Use physical buttons, encoder or a documented GPIO mapping. Shared logical actions are defined in [INPUT.md](../INPUT.md).
 
