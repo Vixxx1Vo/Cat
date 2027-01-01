@@ -33,7 +33,7 @@ Cat/
 │   ├── ESP/                # ESP C++/JS ports with separate text resources
 │   ├── RUST/               # Rust architecture and ABI support guide
 │   ├── ARCHITECTURE.md     # shared port structure and data flow
-│   ├── LOGGING.md          # per-port CRUSH.log convention
+│   ├── LOGGING.md          # per-port latest.log convention
 │   └── HARDWARE.md         # RAM generations and storage compatibility map
 ├── LICENSE
 └── README.md
