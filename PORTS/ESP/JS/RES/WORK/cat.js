@@ -1,20 +1,74 @@
-// Cat JavaScript edition — browser player for ordinary desktop/mobile browsers.\n// This is not ESP firmware and is not intended to satisfy the 1 KiB RAM profile.
+// Cat browser frontend. Browser storage cannot silently create an arbitrary local file;
+// the CRUSH.log text is persisted in localStorage and can be exported by the user.
 const FRAME_MS = 100;
-const separator = "\n---FRAME---\n";
-// Fetch a text animation asset over HTTP(S); file:// loading is not supported.\nasync function load(path) {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(`Cannot load ${path}: ${response.status}`);
-  return (await response.text()).trimEnd().split(separator);
-}
-const main = await load("./RES/TEXT/3Df.txt");
-const mini = await load("./RES/TEXT/3Df2.txt");
-if (main.length !== 72 || mini.length !== 72) throw new Error("Cat animation must contain 72 frames per mode");
+const SEP = "\n---FRAME---\n";
+const LOG_KEY = "CRUSH.log";
+const RUN_KEY = "CAT.RUN";
 const screen = document.querySelector("#cat");
-let frames = main, index = 0;
-let mode = "MAIN";
-// Replace the DOM text with the current frame and advance the frame index.\nfunction draw() { screen.textContent = frames[index] + `\n\n${mode} · 10 FPS · [M] mode · [Q] stop`; index = (index + 1) % frames.length; }
-const timer = setInterval(draw, FRAME_MS); draw();
-addEventListener("keydown", event => {
-  if (event.key.toLowerCase() === "m") { frames = frames === main ? mini : main; mode = frames === main ? "MAIN" : "MINI"; index = 0; draw(); }
-  if (event.key.toLowerCase() === "q" || event.key === "Escape") { clearInterval(timer); screen.textContent = "CAT stopped"; }
-});
+const exportButton = document.querySelector("#export-log");
+let stopped = false;
+let timer = null;
+
+function log(message) {
+  try {
+    const old = localStorage.getItem(LOG_KEY) || "";
+    const next = (old + new Date().toISOString() + " " + message + "\n").slice(-16384);
+    localStorage.setItem(LOG_KEY, next);
+  } catch (_) {
+    // Private mode or storage restrictions: diagnostics remain visible in console only.
+    console.error("CRUSH.log storage unavailable:", message);
+  }
+}
+function exportLog() {
+  const blob = new Blob([localStorage.getItem(LOG_KEY) || ""], { type: "text/plain" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = "CRUSH.log"; a.click();
+  URL.revokeObjectURL(url);
+}
+if (exportButton) exportButton.addEventListener("click", exportLog);
+if (localStorage.getItem(RUN_KEY) === "1") log("Previous browser session ended unexpectedly.");
+localStorage.setItem(RUN_KEY, "1");
+log("Browser session started.");
+addEventListener("error", event => log("ERROR: " + (event.message || "unknown browser error")));
+addEventListener("unhandledrejection", event => log("PROMISE: " + String(event.reason)));
+
+async function load(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error("Cannot load " + path + ": HTTP " + response.status);
+  const frames = (await response.text()).trimEnd().split(SEP);
+  if (frames.length !== 72) throw new Error(path + " has " + frames.length + " frames; expected 72");
+  return frames;
+}
+function stop() {
+  stopped = true;
+  if (timer !== null) clearInterval(timer);
+  localStorage.removeItem(RUN_KEY);
+  screen.textContent = "CAT stopped";
+}
+try {
+  const main = await load("./RES/TEXT/3Df.txt");
+  const mini = await load("./RES/TEXT/3Df2.txt");
+  let frames = main, index = 0, mode = "MAIN";
+  function draw() {
+    screen.textContent = frames[index] + "\n\n" + mode + " · 10 FPS · [M] mode · [Q] stop";
+    index = (index + 1) % frames.length;
+  }
+  timer = setInterval(draw, FRAME_MS);
+  draw();
+  addEventListener("keydown", event => {
+    if (event.key.toLowerCase() === "m") {
+      frames = frames === main ? mini : main;
+      mode = frames === main ? "MAIN" : "MINI";
+      index = 0; draw();
+    }
+    if (event.key.toLowerCase() === "q" || event.key === "Escape") stop();
+  });
+} catch (error) {
+  log("FATAL: " + String(error));
+  console.error(error);
+  const wide = Math.floor((screen.clientWidth || innerWidth) / 7) >= 50;
+  screen.textContent = wide ? "CAT ERROR\n" + String(error) : "CAT ERROR: resource unavailable";
+  localStorage.removeItem(RUN_KEY);
+  stopped = true;
+}
