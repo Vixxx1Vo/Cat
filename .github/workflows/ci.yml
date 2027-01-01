@@ -98,6 +98,12 @@ jobs:
           - thumbv8m.main-none-eabihf
           - aarch64-unknown-none
           - aarch64-unknown-none-softfloat
+          - aarch64-apple-ios
+          - aarch64-apple-ios-sim
+          - x86_64-apple-ios
+          - aarch64-unknown-linux-ohos
+          - x86_64-unknown-linux-ohos
+          - loongarch64-unknown-linux-ohos
           - loongarch32-unknown-none
           - loongarch32-unknown-none-softfloat
           - loongarch64-unknown-none
@@ -108,6 +114,8 @@ jobs:
           - wasm32-wasip1
           - wasm32-wasip2
           - x86_64-unknown-none
+          - x86_64-unknown-linux-none
+          - nvptx64-nvidia-cuda
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
