@@ -15,6 +15,7 @@ Stage stage = Stage::MODE;
 uint8_t modeChoice = 0; // 0 Main, 1 Mini
 uint8_t ramChoice = 1;  // 0 = 1024 KB ceiling, 1 = 24 KB ceiling
 size_t frameOffset = 0;
+size_t resourceLength = 0;
 uint32_t lastFrame = 0;
 bool fsReady = false;
 char rowBuffer[64];
@@ -42,8 +43,7 @@ void startupCrashCheck() {
   appendLog("Session started.");
 }
 
-bool readNextFrame(const char* data, size_t offset, size_t& begin, size_t& length, size_t& nextOffset) {
-  const size_t total = strlen_P(data);
+bool readNextFrame(const char* data, size_t total, size_t offset, size_t& begin, size_t& length, size_t& nextOffset) {
   if (offset >= total) return false;
   for (size_t i = offset; i + SEP_LEN <= total; ++i) {
     bool match = true;
@@ -104,10 +104,12 @@ void changeChoice() {
   else if (stage == Stage::READY) stage = Stage::RAM;
   renderMenu();
 }
+void startPlayback();
+
 void confirmStage() {
   if (stage == Stage::MODE) stage = Stage::RAM;
   else if (stage == Stage::RAM) stage = Stage::READY;
-  else if (stage == Stage::READY) stage = Stage::RUNNING;
+  else if (stage == Stage::READY) { startPlayback(); return; }
   renderMenu();
 }
 void handleCommand(char c) {
@@ -117,7 +119,7 @@ void handleCommand(char c) {
   } else if (c == 'c' || c == 'C') changeChoice();
   else if (c == '\r' || c == '\n') confirmStage();
   else if (c == 'r' || c == 'R') {
-    if (stage == Stage::READY) stage = Stage::RUNNING;
+    if (stage == Stage::READY) startPlayback();
   } else if (c == '0' || c == '1') {
     if (stage == Stage::MODE) modeChoice = (uint8_t)(c - '0');
     else if (stage == Stage::RAM) ramChoice = (uint8_t)(c - '0');
@@ -128,7 +130,7 @@ void handleCommand(char c) {
 void drawFrame() {
   const char* activeData = modeChoice ? cat_data::MINI_FRAMES : cat_data::MAIN_FRAMES;
   size_t begin = 0, length = 0, nextOffset = 0;
-  if (!readNextFrame(activeData, frameOffset, begin, length, nextOffset)) {
+  if (!readNextFrame(activeData, resourceLength, frameOffset, begin, length, nextOffset)) {
     appendLog("ERR_FRAME_INDEX: unable to locate requested animation frame");
     M5.Display.fillScreen(TFT_BLACK);
     M5.Display.setCursor(0, 0);
@@ -166,6 +168,7 @@ void drawFrame() {
 void startPlayback() {
   stage = Stage::RUNNING;
   frameOffset = 0;
+  resourceLength = strlen_P(modeChoice ? cat_data::MINI_FRAMES : cat_data::MAIN_FRAMES);
   lastFrame = millis();
   M5.Display.fillScreen(TFT_BLACK);
 }
