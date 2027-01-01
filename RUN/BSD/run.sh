@@ -20,7 +20,6 @@ fi
 HOST_TARGET=$(rustc -vV | sed -n 's/^host: //p')
 TARGET="$HOST_TARGET"
 BUILD_ONLY=0
-APP_ARGS=""
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -39,11 +38,9 @@ while [ "$#" -gt 0 ]; do
       ;;
     --)
       shift
-      APP_ARGS="$*"
       break
       ;;
     *)
-      APP_ARGS="$*"
       break
       ;;
   esac
@@ -62,9 +59,7 @@ if [ "$TARGET" != "$HOST_TARGET" ]; then
 fi
 
 if [ "$TARGET" = "$HOST_TARGET" ] && [ "$BUILD_ONLY" -eq 0 ]; then
-  # Intentional word splitting preserves arguments after --.
-  # shellcheck disable=SC2086
-  cargo run --release --target "$TARGET" -- $APP_ARGS
+  cargo run --release --target "$TARGET" -- "$@"
 else
   cargo build --release --target "$TARGET"
   if [ "$TARGET" != "$HOST_TARGET" ]; then
