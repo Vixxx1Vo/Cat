@@ -9,6 +9,7 @@ PORTS = (
     "C",
     "C_Linux",
     "C_Windows",
+    "Rust_UEFI",
     "CPP",
     "ASM",
     "BASIC",
