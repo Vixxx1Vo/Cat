@@ -1,4 +1,4 @@
-use cat::Animation;
+//! Desktop terminal frontend for the portable Cat animation core.\n//!\n//! This layer intentionally uses `std` and `crossterm`; it is not the\n//! constrained `no_std` runtime. It owns terminal setup, keyboard polling,\n//! frame pacing and restoration of terminal state.\n\nuse cat::Animation;
 use crossterm::{
     cursor::{Hide, MoveTo, Show},
     event::{self, Event, KeyCode},
@@ -13,9 +13,9 @@ use std::{
     time::{Duration, Instant},
 };
 
-const FRAME_DELAY: Duration = Duration::from_millis(100);
+/// 100 ms per frame gives the current 10 FPS playback rate.\nconst FRAME_DELAY: Duration = Duration::from_millis(100);
 
-struct TerminalGuard;
+/// Restores raw mode and terminal presentation when the scope exits.\nstruct TerminalGuard;
 
 impl TerminalGuard {
     fn enter() -> io::Result<Self> {
@@ -44,7 +44,7 @@ enum CatMode {
     Quit,
 }
 
-fn choose_mode() -> io::Result<CatMode> {
+/// Selects a mode from a command-line argument or the startup menu.\nfn choose_mode() -> io::Result<CatMode> {
     let arg = env::args().nth(1);
     match arg.as_deref() {
         Some("--main") => return Ok(CatMode::Main),
@@ -71,7 +71,7 @@ fn choose_mode() -> io::Result<CatMode> {
     }
 }
 
-fn main() -> io::Result<()> {
+/// Runs the terminal frontend: choose resource, validate, draw and poll keys.\nfn main() -> io::Result<()> {
     let mode = choose_mode()?;
     if matches!(mode, CatMode::Quit) {
         return Ok(());
