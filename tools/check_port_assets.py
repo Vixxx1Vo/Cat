@@ -11,6 +11,8 @@ PORTS = (
     "C_Windows",
     "Rust_UEFI",
     "CPP",
+    "CPP_Linux",
+    "CPP_Windows",
     "ASM",
     "BASIC",
     "ESP/CPP",
