@@ -85,8 +85,15 @@ jobs:
       - name: Download source archive (SHA-256 repository compatible)
         shell: bash
         run: |
-          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${RUNNER_TEMP}/cat-source.tar.gz"
-          tar -xzf "${RUNNER_TEMP}/cat-source.tar.gz" --strip-components=1 -C "${GITHUB_WORKSPACE}"
+          if command -v cygpath >/dev/null 2>&1; then
+            workspace="$(cygpath -u "${GITHUB_WORKSPACE}")"
+            temp_dir="$(cygpath -u "${RUNNER_TEMP}")"
+          else
+            workspace="${GITHUB_WORKSPACE}"
+            temp_dir="${RUNNER_TEMP}"
+          fi
+          curl -fsSL --retry 3 "https://api.github.com/repos/${GITHUB_REPOSITORY}/tarball/${GITHUB_SHA}" -o "${temp_dir}/cat-source.tar.gz"
+          tar -xzf "${temp_dir}/cat-source.tar.gz" --strip-components=1 -C "${workspace}"
 
       - name: Install Rust and target
         uses: dtolnay/rust-toolchain@stable
