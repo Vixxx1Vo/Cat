@@ -1,33 +1,23 @@
-# Cat in BASIC
+# Cat — BASIC ports
 
-**Status:** exploratory historical-computer port.
+BASIC dialects are not source-compatible. Every dialect/machine combination must be treated as a separate port.
 
-BASIC dialects vary substantially. Commodore BASIC, GW-BASIC, BBC BASIC, MSX BASIC, Applesoft BASIC and modern interpreters are not automatically source-compatible.
+## Current implementation: QB64-PE
 
-## Candidate environments and downloads
+- `RES/TEXT/3Df.txt` — full Main animation resource.
+- `RES/TEXT/3Df2.txt` — full Mini animation resource.
+- `RES/WORK/qb64/cat.bas` — QB64-PE player; frames are loaded from external files.
+- `RUN/run.sh` — launch using `qb64pe` or `qb64`.
+- `LOGS/CRUSH.log` — reserved per-port diagnostic log location; crash-log wiring will follow when the log files are supplied.
 
-- FreeBASIC: https://www.freebasic.net/
-- QB64-PE: https://qb64phoenix.com/
-- Microsoft GW-BASIC archive: https://github.com/microsoft/GW-BASIC
-- VICE emulator for Commodore systems: https://vice-emu.sourceforge.io/
-- BBC BASIC: https://www.bbcbasic.co.uk/
+From this directory:
 
-For vintage hardware, use the machine's native interpreter or a compatible emulator. Record dialect/version, memory map and graphics/text commands.
+```sh
+sh RUN/run.sh
+```
 
-## Memory
+Requires QB64-PE: https://qb64phoenix.com/. The menu selects Main or Mini; Q exits playback.
 
-Keep animation resources in ROM/disk/tape/cartridge where possible; use fixed arrays and short state variables. Avoid repeated string concatenation and retain only the current frame or line. Report interpreter workspace separately from Cat-owned variables. BASIC is 1 KiB compliant only when the actual Cat data and working state can be bounded and measured. See ../MEMORY.md.
+## Historical dialects
 
-
-## Implementation status and portability warning
-
-A QB64-PE reference program is present at `qb64/cat.bas`; vintage dialect ports remain planned. The dialects above are candidates only; they are not interchangeable and no historical computer is currently claimed as tested.
-
-A concrete port must name the exact interpreter/compiler and version, machine model, CPU/width/endianness, OS or firmware, memory map, character encoding, screen/keyboard APIs, source transfer method and reproducible launch instructions. For an emulator, name the emulator and machine profile. Interpreter workspace is external runtime memory and must be reported separately from Cat-owned variables and arrays.
-
-Keep the canonical animation data in external storage where possible and stream one frame/line at a time. Do not claim the 1 KiB profile without a measured or statically bounded memory ledger. See [architecture overview](../ARCHITECTURE.md) and [memory contract](../MEMORY.md).
-
-
-## Source status
-
-No BASIC source is currently present. BASIC remains dialect-specific work; QB64-PE, GW-BASIC, Commodore BASIC and Applesoft BASIC are not source-compatible. Implement `CRUSH.log` only where the interpreter exposes writable file I/O, and document storage-less targets honestly.
+Commodore BASIC, GW-BASIC, BBC BASIC, MSX BASIC and Applesoft BASIC remain planned. Each needs a dedicated dialect implementation, target memory map, screen/keyboard APIs, storage method and emulator/hardware test. A QB64-PE build does not prove support for a vintage BASIC interpreter. See [the common architecture](../ARCHITECTURE.md) and [memory rules](../MEMORY.md).
