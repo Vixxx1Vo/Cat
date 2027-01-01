@@ -14,7 +14,10 @@ PORTS = (
     "CPP_Linux",
     "CPP_Windows",
     "ASM",
+    "ASM_Linux",
     "BASIC",
+    "BASIC_Linux",
+    "BASIC_Windows",
     "ESP/CPP",
     "ESP/JS",
 )
