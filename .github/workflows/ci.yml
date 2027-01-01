@@ -148,7 +148,7 @@ jobs:
         run: |
           sh PORTS/ASM_CPM/RUN/build.sh
           test -s PORTS/ASM_CPM/build/CAT.COM
-      - name: Check OS-specific QB64 source copies
+      - name: Check BASIC and legacy source files
         run: |
           test -s PORTS/BASIC/RES/WORK/qb64/cat.bas
           test -s PORTS/BASIC_Linux/RES/WORK/qb64/cat.bas
