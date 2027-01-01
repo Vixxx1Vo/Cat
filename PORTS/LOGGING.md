@@ -1,13 +1,13 @@
 # Per-port crash-log location
 
-Native ports reserve `LOGS/CRUSH.log` inside their own port directory:
+Native ports use `RES/LOGS/latest.log` inside each port directory:
 
-- `PORTS/C/LOGS/CRUSH.log`
-- `PORTS/CPP/LOGS/CRUSH.log`
-- `PORTS/ASM/LOGS/CRUSH.log`
-- `PORTS/BASIC/LOGS/CRUSH.log`
+- `PORTS/C/RES/LOGS/latest.log`
+- `PORTS/CPP/RES/LOGS/latest.log`
+- `PORTS/ASM/RES/LOGS/latest.log`
+- `PORTS/BASIC/RES/LOGS/latest.log`
 
-The actual log files are intentionally not created in this change. Once they are added, each port's startup, resource loading, runtime failure and unclean-exit paths will be connected to the appropriate log writer.
+The `latest.log` placeholders are empty by design; the user will populate them. Crash hooks are not wired yet. Once the log format/content is supplied, each port's startup, resource loading, runtime failure and unclean-exit paths can be connected to the appropriate log writer.
 
 Embedded ESP32-S3 keeps its persistent log at LittleFS `/CRUSH.log`; the browser edition stores log text in browser storage and exports it because browser code cannot silently write arbitrary local files.
 
