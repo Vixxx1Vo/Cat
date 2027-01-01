@@ -2,7 +2,117 @@
 //! Unsupported fields remain Unknown; this module never reads SPD or issues
 //! raw controller commands.
 
-use crate::hardware::{EccState, MemoryKind, MemoryPressure, MemorySnapshot, StorageSnapshot};
+use crate::hardware::{EccState, MemoryKind, MemoryModuleFormFactor, MemoryModuleInfo, MemoryPressure, MemorySnapshot, StorageSnapshot};
+
+
+/// Parses SMBIOS Type 17 (Memory Device) records. The table is firmware-provided
+/// inventory, not live SPD telemetry or proof that a controller has enabled ECC.
+#[cfg(target_os = "linux")]
+fn parse_smbios_memory_devices(table: &[u8]) -> Vec<MemoryModuleInfo> {
+    let mut modules = Vec::new();
+    let mut offset = 0usize;
+
+    while offset.checked_add(4).map(|end| end <= table.len()).unwrap_or(false) {
+        let structure_type = table[offset];
+        let length = table[offset + 1] as usize;
+        if length < 4 || offset.checked_add(length).map(|end| end > table.len()).unwrap_or(true) {
+            break;
+        }
+        if structure_type == 127 {
+            break;
+        }
+
+        let formatted = &table[offset..offset + length];
+        let mut strings_end = offset + length;
+        while strings_end + 1 < table.len()
+            && !(table[strings_end] == 0 && table[strings_end + 1] == 0)
+        {
+            strings_end += 1;
+        }
+        let next = if strings_end + 1 < table.len() {
+            strings_end + 2
+        } else {
+            table.len()
+        };
+
+        if structure_type == 17 && length >= 21 && modules.len() < 64 {
+            let size = u16::from_le_bytes([formatted[12], formatted[13]]);
+            if size != 0 {
+                let capacity_bytes = if size == 0x7fff && length >= 32 {
+                    let extended = u32::from_le_bytes([
+                        formatted[28], formatted[29], formatted[30], formatted[31],
+                    ]) & 0x7fff_ffff;
+                    (extended as u64).checked_mul(1024 * 1024)
+                } else if size == 0xffff {
+                    None
+                } else if size & 0x8000 != 0 {
+                    ((size & 0x7fff) as u64).checked_mul(1024)
+                } else {
+                    (size as u64).checked_mul(1024 * 1024)
+                };
+
+                let form_factor = match formatted[14] {
+                    3 => MemoryModuleFormFactor::Simm,
+                    4 => MemoryModuleFormFactor::Sip,
+                    5 | 11 => MemoryModuleFormFactor::Soldered,
+                    6 => MemoryModuleFormFactor::Dip,
+                    9 | 12 => MemoryModuleFormFactor::Dimm,
+                    13 | 14 => MemoryModuleFormFactor::SoDimm,
+                    15 => MemoryModuleFormFactor::FbDimm,
+                    _ => MemoryModuleFormFactor::Unknown,
+                };
+                let technology = match formatted[18] {
+                    3 => MemoryKind::Dram,
+                    6 => MemoryKind::Sram,
+                    15 => MemoryKind::Sdram,
+                    18 => MemoryKind::Ddr,
+                    19 => MemoryKind::Ddr2,
+                    21 => MemoryKind::Ddr3,
+                    23 => MemoryKind::Ddr4,
+                    24..=27 | 32 => MemoryKind::Lpddr,
+                    29..=30 | 33 => MemoryKind::Hbm,
+                    31 => MemoryKind::Ddr5,
+                    _ => MemoryKind::Unknown,
+                };
+                modules.push(MemoryModuleInfo {
+                    capacity_bytes,
+                    technology,
+                    form_factor,
+                    // Type 17 width fields describe module wiring, not current
+                    // controller ECC mode or live error-correction health.
+                    ecc: EccState::Unknown,
+                    registered: None,
+                });
+            }
+        }
+
+        if next <= offset {
+            break;
+        }
+        offset = next;
+    }
+    modules
+}
+
+/// Returns the physical module inventory when the host exposes SMBIOS/DMI.
+/// Empty means unavailable; it does not mean that no RAM modules are installed.
+#[cfg(target_os = "linux")]
+pub fn memory_modules() -> Vec<MemoryModuleInfo> {
+    use std::io::Read;
+    let Ok(file) = std::fs::File::open("/sys/firmware/dmi/tables/DMI") else {
+        return Vec::new();
+    };
+    let mut bytes = Vec::new();
+    if file.take(1024 * 1024 + 1).read_to_end(&mut bytes).is_err() || bytes.len() > 1024 * 1024 {
+        return Vec::new();
+    }
+    parse_smbios_memory_devices(&bytes)
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn memory_modules() -> Vec<MemoryModuleInfo> {
+    Vec::new()
+}
 
 #[cfg(target_os = "linux")]
 fn parse_meminfo_kib(contents: &str, key: &str) -> Option<u64> {
@@ -137,6 +247,31 @@ pub fn storage_snapshot() -> StorageSnapshot {
 
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
+    #[test]
+    fn parses_smbios_dimm_capacity_and_type() {
+        let mut table = [0u8; 36];
+        table[0] = 17;
+        table[1] = 34;
+        table[12..14].copy_from_slice(&8192u16.to_le_bytes());
+        table[14] = 9;
+        table[18] = 23;
+        let modules = super::parse_smbios_memory_devices(&table);
+        assert_eq!(modules.len(), 1);
+        assert_eq!(modules[0].capacity_bytes, Some(8192 * 1024 * 1024));
+        assert_eq!(modules[0].technology, crate::hardware::MemoryKind::Ddr4);
+        assert_eq!(modules[0].form_factor, crate::hardware::MemoryModuleFormFactor::Dimm);
+        assert_eq!(modules[0].ecc, crate::hardware::EccState::Unknown);
+    }
+
+    #[test]
+    fn skips_empty_smbios_memory_slots() {
+        let mut table = [0u8; 36];
+        table[0] = 17;
+        table[1] = 34;
+        table[12..14].copy_from_slice(&0u16.to_le_bytes());
+        assert!(super::parse_smbios_memory_devices(&table).is_empty());
+    }
+
     #[test]
     fn parses_linux_meminfo_units() {
         let text = "MemTotal:       16384 kB\nMemAvailable:    8192 kB\n";
