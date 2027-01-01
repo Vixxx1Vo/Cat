@@ -56,9 +56,16 @@ fn parse_smbios_memory_devices(table: &[u8]) -> Vec<MemoryModuleInfo> {
                     4 => MemoryModuleFormFactor::Sip,
                     5 | 11 => MemoryModuleFormFactor::Soldered,
                     6 => MemoryModuleFormFactor::Dip,
-                    9 | 12 => MemoryModuleFormFactor::Dimm,
-                    13 | 14 => MemoryModuleFormFactor::SoDimm,
+                    7 => MemoryModuleFormFactor::Zip,
+                    8 => MemoryModuleFormFactor::ProprietaryBoard,
+                    9 => MemoryModuleFormFactor::Dimm,
+                    10 => MemoryModuleFormFactor::Tsop,
+                    12 => MemoryModuleFormFactor::Rimm,
+                    13 => MemoryModuleFormFactor::SoDimm,
+                    14 => MemoryModuleFormFactor::Srimm,
                     15 => MemoryModuleFormFactor::FbDimm,
+                    16 => MemoryModuleFormFactor::Die,
+                    17 => MemoryModuleFormFactor::Camm,
                     _ => MemoryModuleFormFactor::Unknown,
                 };
                 let technology = match formatted[18] {
