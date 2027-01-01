@@ -50,6 +50,23 @@ impl Drop for RunMarker {
     }
 }
 
+fn print_hardware_report() {
+    let memory = cat::host::memory_snapshot();
+    let storage = cat::host::storage_snapshot();
+    let plan = cat::hardware::plan_runtime(memory, storage);
+    println!("CAT hardware report");
+    println!("RAM class: {:?}", memory.kind);
+    println!("RAM total: {}", memory.total_bytes.map(|v| format!("{} bytes", v)).unwrap_or_else(|| "UNKNOWN".to_string()));
+    println!("RAM available: {}", memory.available_bytes.map(|v| format!("{} bytes", v)).unwrap_or_else(|| "UNKNOWN".to_string()));
+    println!("Memory pressure: {:?}", memory.pressure);
+    println!("ECC telemetry: {:?}", memory.ecc);
+    println!("Storage transport: {:?}", storage.transport);
+    println!("Adaptive Cat budget: {} bytes", plan.cat_owned_budget_bytes);
+    println!("Row / I-O buffers: {} / {} bytes", plan.row_buffer_bytes, plan.io_buffer_bytes);
+    println!("Frame cache / prefetch: {} / {} frames", plan.frame_cache_frames, plan.prefetch_frames);
+    println!("UNKNOWN means no trustworthy platform telemetry is implemented.");
+}
+
 /// 100 ms per frame gives the current 10 FPS playback rate.
 const FRAME_DELAY: Duration = Duration::from_millis(100);
 
@@ -114,6 +131,10 @@ fn choose_mode() -> io::Result<CatMode> {
 /// Runs the terminal frontend: choose resource, validate, draw and poll keys.
 fn main() -> io::Result<()> {
     install_crash_logging();
+    if env::args().any(|arg| arg == "--hardware-report") {
+        print_hardware_report();
+        return Ok(());
+    }
     let _run_marker = RunMarker;
     match run() {
         Ok(()) => Ok(()),
