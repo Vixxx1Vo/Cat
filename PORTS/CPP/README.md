@@ -34,3 +34,10 @@ The ESP32-S3 prototype currently exceeds the 1 KiB Cat-owned RAM limit; see its 
 ## Source status
 
 The generic C++ port remains planned; the separate ESP32-S3 prototype is the only current C++ source. A future desktop reference should stream canonical resources, use bounded row buffers and implement best-effort `CRUSH.log` diagnostics. Do not infer generic desktop support from the ESP firmware.
+
+
+## Build and run
+
+From the repository root: `cmake -S PORTS/CPP -B build/cat-cpp`, then `cmake --build build/cat-cpp`, then `./build/cat-cpp/cat-cpp`.
+
+The default resource is `RES/TEXT/3Df.txt` (Main). Pass `RES/TEXT/3Df2.txt` as the first argument to play Mini. Press Q or Esc to stop. The renderer clips output to detected terminal dimensions, including 10×20 terminals.
