@@ -106,7 +106,7 @@ The target inventory covers ESP8266/ESP8285 and the ESP32 families, including cl
 
 The shared animation engine lives in `RES/WORK/Core.rs` and is compiled as a `no_std` library. It exposes static main/mini animation resources and a zero-allocation frame iterator. The terminal application is a separate optional frontend enabled by the default `terminal` feature. Embedded, kernel, firmware and legacy-system frontends can depend on the core without enabling that feature.
 
-The `no_std` CI matrix checks ARMv6-M, ARMv7-M, ARMv7E-M, ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64 target families. The terminal CI separately checks the Linux x32 ABI, Android ABIs and multiple non-x86 operating-system targets. These are compile checks; they do not prove physical-device runtime support.
+The `no_std` CI matrix checks ARMv6-M, ARMv7-M, ARMv7E-M, ARMv8-M, AArch64 bare-metal, RISC-V 32/64, LoongArch 32/64, s390x, WebAssembly and freestanding x86_64 target families. The terminal CI separately checks the Linux x32 ABI, Android ABIs and multiple non-x86 operating-system targets. Solaris and OpenBSD are known Rust targets but are not currently in the stable downloadable CI set; Tier 3 and targets without prebuilt rustup components require separate toolchains. These are compile checks; they do not prove physical-device runtime support.
 
 See [PORTS/RUST/README.md](PORTS/RUST/README.md) for architecture/ABI distinctions and support-level policy.
 
