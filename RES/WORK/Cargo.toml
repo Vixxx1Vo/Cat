@@ -1,14 +1,22 @@
 [package]
 name = "cat"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2021"
-description = "A rotating 3D ASCII cat for the terminal"
+description = "A portable rotating 3D ASCII cat animation engine"
 license = "Apache-2.0"
 readme = "../../README.md"
+
+[lib]
+path = "Core.rs"
 
 [[bin]]
 name = "cat"
 path = "Script.rs"
+required-features = ["terminal"]
+
+[features]
+default = ["terminal"]
+terminal = ["dep:crossterm"]
 
 [dependencies]
-crossterm = "0.28"
+crossterm = { version = "0.28", optional = true }
