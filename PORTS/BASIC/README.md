@@ -21,7 +21,7 @@ Keep animation resources in ROM/disk/tape/cartridge where possible; use fixed ar
 
 ## Implementation status and portability warning
 
-No BASIC source program is currently included. The dialects above are candidates only; they are not interchangeable and no historical computer is currently claimed as tested.
+A QB64-PE reference program is present at `qb64/cat.bas`; vintage dialect ports remain planned. The dialects above are candidates only; they are not interchangeable and no historical computer is currently claimed as tested.
 
 A concrete port must name the exact interpreter/compiler and version, machine model, CPU/width/endianness, OS or firmware, memory map, character encoding, screen/keyboard APIs, source transfer method and reproducible launch instructions. For an emulator, name the emulator and machine profile. Interpreter workspace is external runtime memory and must be reported separately from Cat-owned variables and arrays.
 
