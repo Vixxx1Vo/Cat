@@ -92,7 +92,7 @@ jobs:
 
 
   reference-ports:
-    name: C / C++ / NASM reference ports
+    name: C / C++ / NASM / ESP32-S3 port builds
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
